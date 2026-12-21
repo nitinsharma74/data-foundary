@@ -15,11 +15,10 @@ CREATE TABLE IF NOT EXISTS workspace.prod.hourly_weather_report DEEP CLONE works
 CREATE TABLE IF NOT EXISTS workspace.prod.reddit_data DEEP CLONE workspace.default.prod_reddit_data;
 CREATE TABLE IF NOT EXISTS workspace.prod.reddit_data_comments DEEP CLONE workspace.default.prod_reddit_data_comments;
 
--- Optional dev history. workspace.default.dev_reddit_data_comments does not exist,
--- so its line stays commented out; the dev job creates that table.
+-- Optional dev history (weather only). The old dev Reddit table has an outdated
+-- schema (sentiment_score) that the job cannot MERGE into, so it is not copied;
+-- the dev job creates both Reddit tables itself.
 CREATE TABLE IF NOT EXISTS workspace.dev.hourly_weather_report DEEP CLONE workspace.default.dev_hourly_weather_report;
-CREATE TABLE IF NOT EXISTS workspace.dev.reddit_data DEEP CLONE workspace.default.dev_reddit_data;
--- CREATE TABLE IF NOT EXISTS workspace.dev.reddit_data_comments DEEP CLONE workspace.default.dev_reddit_data_comments;
 
 -- STEP 2: run ONLY after the prod deploy has finished, to copy weather rows that the
 -- old job wrote after step 1. It only inserts missing rows, so it is safe to rerun.
