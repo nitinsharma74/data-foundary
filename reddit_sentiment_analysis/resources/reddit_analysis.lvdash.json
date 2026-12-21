@@ -72,7 +72,7 @@
         "            >'\n",
         "        ) AS comments_array\n",
         "\n",
-        "    FROM prod_reddit_data\n",
+        "    FROM reddit_data\n",
         ")\n",
         "\n",
         "SELECT *\n",
@@ -112,8 +112,8 @@
         "  c.parent_id as comment_parent_id,\n",
         "  date(c.created_utc) as comment_date,\n",
         "  c.created_utc as comment_created_utc\n",
-        "FROM prod_reddit_data_comments c\n",
-        "LEFT JOIN prod_reddit_data p\n",
+        "FROM reddit_data_comments c\n",
+        "LEFT JOIN reddit_data p\n",
         "ON p.id = c.post_id\n",
         "order by c.created_utc desc"
       ]

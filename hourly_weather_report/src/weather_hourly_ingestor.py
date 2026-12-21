@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 import argparse
 import logging
+import re
 
 import pandas as pd
 import requests
@@ -30,6 +31,10 @@ except ModuleNotFoundError:
 
 logger = logging.getLogger(__name__)
 
+# One to three dot-separated identifiers: table, schema.table or catalog.schema.table.
+TABLE_NAME_PATTERN = re.compile(r"[A-Za-z_]\w*(\.[A-Za-z_]\w*){0,2}", re.ASCII)
+MERGE_KEYS = ["station_id", "observation_timestamp"]
+
 
 class WeatherHourlyIngestor:
     METRIC_FIELDS = {
@@ -47,6 +52,9 @@ class WeatherHourlyIngestor:
         base_url: str = HOURLY_WEATHER_BASE_URL,
         table_name: str = WEATHER_TABLE_NAME,
     ) -> None:
+        # The name is interpolated into SQL. fullmatch rejects a trailing newline.
+        if not TABLE_NAME_PATTERN.fullmatch(table_name):
+            raise ValueError(f"Invalid table name {table_name!r}")
         self.station_ids = station_ids
         self.base_url = base_url
         self.table_name = table_name
@@ -119,30 +127,31 @@ class WeatherHourlyIngestor:
         return pd.DataFrame(rows)
 
     def write_table(self, df: pd.DataFrame) -> None:
+        # MERGE fails if several source rows match one target row.
+        df = df.drop_duplicates(subset=MERGE_KEYS, keep="last")
         logger.info("Writing %d rows to table=%s", len(df.index), self.table_name)
         ordered_df = df[self.schema.fieldNames()]
         spark_df = self.spark.createDataFrame(ordered_df, schema=self.schema)
 
-        if self.spark.catalog.tableExists(self.table_name):
-            logger.info("Table exists, performing delete+append")
-            for _, row in df.iterrows():
-                station_id = row["station_id"]
-                observation_timestamp = row["observation_timestamp"].isoformat()
-                self.spark.sql(
-                    "DELETE FROM "
-                    f"{self.table_name} "
-                    f"WHERE station_id = '{station_id}' "
-                    f"AND observation_timestamp = '{observation_timestamp}'"
-                )
-            (
-                spark_df.write.format("delta")
-                .mode("append")
-                .option("mergeSchema", "true")
-                .saveAsTable(self.table_name)
-            )
-        else:
+        if not self.spark.catalog.tableExists(self.table_name):
             logger.info("Table missing, creating new table")
             spark_df.write.format("delta").mode("overwrite").saveAsTable(self.table_name)
+            return
+
+        logger.info("Table exists, merging on %s", ", ".join(MERGE_KEYS))
+        source_view = f"_source_{self.table_name.replace('.', '_')}"
+        spark_df.createOrReplaceTempView(source_view)
+        condition = " AND ".join(f"target.{key} = source.{key}" for key in MERGE_KEYS)
+        try:
+            self.spark.sql(
+                f"MERGE WITH SCHEMA EVOLUTION INTO {self.table_name} AS target "
+                f"USING {source_view} AS source "
+                f"ON {condition} "
+                "WHEN MATCHED THEN UPDATE SET * "
+                "WHEN NOT MATCHED THEN INSERT *"
+            )
+        finally:
+            self.spark.catalog.dropTempView(source_view)
 
     def run(self) -> None:
         logger.info(

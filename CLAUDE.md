@@ -24,9 +24,10 @@ cd reddit_sentiment_analysis
 uv sync --dev                     # dev group = databricks-connect; the tests need the test group instead
 UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest   # needs Java; ~2.5 min
 UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest tests/test_get_reddit_data.py::test_flatten_comments_handles_deep_nesting
-uv run python src/get_reddit_data.py --table-name workspace.default.dev_reddit_data  # needs Spark+Delta
+uv run python src/get_reddit_data.py --table-name workspace.dev.reddit_data  # needs Spark+Delta
 
 # Deploy (either project)
+# Host is not in databricks.yml: set DATABRICKS_HOST or use a CLI profile
 databricks bundle validate
 databricks bundle deploy --target dev    # dev is default: resources prefixed, schedules paused
 databricks bundle deploy --target prod   # prod un-pauses the job schedule
@@ -34,10 +35,13 @@ databricks bundle deploy --target prod   # prod un-pauses the job schedule
 
 ## Architecture notes
 
-- **Job shape is the same in both bundles.** `resources/*_job.yml` defines a serverless `spark_python_task` (environment_version 3) that runs the `src/*.py` script with `--table-name workspace.default.${bundle.target}_<name>`, then a `dashboard_task` that refreshes the Lakeview dashboard defined in `resources/*.lvdash.json` (dashboard YAML pins a SQL `warehouse_id`). Table names are prefixed by target (`dev_`/`prod_`), but both dashboard JSONs hardcode the `prod_` table names, so a dev deployment's dashboard shows prod data (known issue). Renaming a table means updating the dashboard JSON too.
+- **Job shape is the same in both bundles.** `resources/*_job.yml` defines a serverless `spark_python_task` (environment_version 3) that runs the `src/*.py` script with `--table-name ${var.catalog}.${var.schema}.<name>`, then a `dashboard_task` that refreshes the Lakeview dashboard defined in `resources/*.lvdash.json` (dashboard YAML pins a SQL `warehouse_id`). `schema` is `dev` or `prod` per target (no table prefixes). Dashboard YAML sets `dataset_catalog`/`dataset_schema` from the same variables, so keep the JSON queries free of catalog and schema. Renaming a table means updating the dashboard JSON too.
+- **Workspace host is left out of `databricks.yml` on purpose** (public repo). It comes from the `DATABRICKS_HOST` env var/secret or the CLI profile; don't add it.
+- **Schemas `workspace.dev` and `workspace.prod` must exist** before a deploy or run; the bundles don't create them. `scripts/migrate_to_target_schemas.sql` is a one-time, hand-run (step by step) move from the old `workspace.default.<target>_*` tables.
+- **Prod permissions**: the `users` group has `CAN_VIEW`.
 - **Scripts run as plain files on Databricks, not as installed packages.** That is why `weather_hourly_ingestor.py` tries `from src.constants...` first and falls back to `from constants...`. Keep both import paths working. The `[project.scripts] main` entries in pyproject.toml point to modules that don't exist.
 - **Write semantics differ between projects.**
-  - Weather: delete-then-append per `(station_id, observation_timestamp)`, creating the table on first run.
+  - Weather: a single `MERGE WITH SCHEMA EVOLUTION` on `(station_id, observation_timestamp)`, creating the table on first run. Source rows are deduplicated on those keys first, and the constructor validates the table name with `TABLE_NAME_PATTERN.fullmatch`.
   - Reddit: `MERGE INTO` on `id` (posts) and `comment_id` (`<table>_comments`). `_validate_table_name` guards the table name because it is interpolated into SQL.
 - **Reddit fixture discovery**: `_fixture_path()` walks up from the script file and the cwd looking for `fixtures/reddit_crunchyroll_<N>days.csv`. The file is deployed with the bundle. When the path is under `/Workspace/`, it is read with pandas and then converted to Spark, because Spark can't read workspace files directly. Otherwise `spark.read.csv(..., multiLine=True, escape='"')`, because fields contain embedded newlines and `""` quotes. Comments are a JSON string column of nested `replies`, flattened via `mapInPandas` for Serverless compatibility.
 - **Fixture data pipeline (offline)**: `scripts/fetch_reddit_data.py` scrapes r/crunchyroll, scores sentiment with a HuggingFace transformer (`spacesedan/reddit-sentiment-analysis-longformer`), and uses local Ollama models (`llama3.2:1b` for summaries, `deepseek-r1:8b` for device/issue_type classification) to write `reddit_crunchyroll_<DAYS_BACK>days.csv`. `scripts/fix_csv.py [--fix|--stats]` corrects `issue_type`/`device` against `link_flair_text`. Its `CSV_FILE` constant is hardcoded. Copy the result into `reddit_sentiment_analysis/fixtures/`. The CSV columns must match `SCHEMA` in `get_reddit_data.py`.
@@ -82,5 +86,5 @@ How to run them:
 
 ## CI/CD (.github/workflows)
 
-- `tests.yml` (every push and PR): job `pytest` runs `hourly_weather_report` tests (Python 3.11, pip + requirements.txt). Job `reddit-pytest` runs `reddit_sentiment_analysis` tests with Java 17 + setup-uv (Python 3.11): `uv run --locked --no-default-groups --group test pytest`. `--locked` means `uv.lock` must be up to date with pyproject.toml.
-- `deploy.yml`: on PRs to main, `databricks bundle validate` for both bundles. On push to main, validate and deploy both bundles to `secrets.BUNDLE_TARGET`. A merge to main deploys, and it does not wait for `tests.yml`.
+- `tests.yml` (every PR, pushes to branches other than `main`, and `workflow_call`): job `pytest` runs `hourly_weather_report` tests (Python 3.11, pip + requirements.txt). Job `reddit-pytest` runs `reddit_sentiment_analysis` tests with Java 17 + setup-uv (Python 3.11): `uv run --locked --no-default-groups --group test pytest`. `--locked` means `uv.lock` must be up to date with pyproject.toml.
+- `deploy.yml`: on PRs to main, `databricks bundle validate --target` for both bundles. On push to main, the `deploy` job `needs` a `test` job that calls `tests.yml`, then validates and deploys both bundles to `secrets.BUNDLE_TARGET`. A merge to main deploys.

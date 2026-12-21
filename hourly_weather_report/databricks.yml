@@ -27,7 +27,7 @@ targets:
       root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
     variables:
       catalog: workspace
-      schema: default
+      schema: dev
   prod:
     mode: production
     workspace:
@@ -35,7 +35,7 @@ targets:
       root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
     variables:
       catalog: workspace
-      schema: default
+      schema: prod
     resources:
       jobs:
         hourly_weather_report:
@@ -43,4 +43,4 @@ targets:
             pause_status: "UNPAUSED"
     permissions:
       - group_name: users
-        level: CAN_MANAGE
+        level: CAN_VIEW

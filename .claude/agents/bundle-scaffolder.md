@@ -23,7 +23,7 @@ If any of these are missing, choose a reasonable default and state it clearly in
    - The prod `resources.jobs.<job_key>.schedule.pause_status: "UNPAUSED"` must use exactly the job key from step 2.
 2. **`resources/<name>_job.yml`**
    - A serverless `spark_python_task` with `python_file: ${workspace.file_path}/src/<script>.py`.
-   - Parameters `--table-name workspace.default.${bundle.target}_<name>`.
+   - Parameters `--table-name ${var.catalog}.${var.schema}.<name>` (`schema` is `dev` or `prod` per target).
    - `environment_version: "3"`, and the schedule `PAUSED`.
    - If a dashboard is wanted, a `dashboard_task` that `depends_on` the ingest task.
 3. **`resources/<name>_dashboard.yml` and `resources/<name>.lvdash.json`** (only if a dashboard is wanted)

@@ -2,7 +2,11 @@ name: Run PyTest
 
 on:
   push:
+    # Pushes to main run these tests through deploy.yml (workflow_call).
+    branches-ignore:
+      - main
   pull_request:
+  workflow_call:
 
 jobs:
   pytest:
