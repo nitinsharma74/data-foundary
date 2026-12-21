@@ -16,7 +16,7 @@ resources:
             python_file: ${workspace.file_path}/src/weather_hourly_ingestor.py
             parameters:
               - "--table-name"
-              - "workspace.default.${bundle.target}_hourly_weather_report"
+              - "${var.catalog}.${var.schema}.hourly_weather_report"
         - task_key: refresh_weather_dashboard
           depends_on:
             - task_key: run_hourly_weather

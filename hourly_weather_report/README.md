@@ -22,13 +22,19 @@ flowchart LR
     api["api.weather.gov<br/>/stations/{station_id}/observations/latest"] -->|"one GET per station"| ingest
     ingest["task run_hourly_weather<br/>src/weather_hourly_ingestor.py"] --> exists{"table exists?"}
     exists -->|"no"| create["create table<br/>(overwrite)"]
-    exists -->|"yes"| upsert["DELETE rows with same<br/>(station_id, observation_timestamp),<br/>then append"]
-    create --> table[("workspace.default.<br/>{target}_hourly_weather_report")]
+    exists -->|"yes"| upsert["MERGE on<br/>(station_id, observation_timestamp)"]
+    create --> table[("workspace.{target}.<br/>hourly_weather_report")]
     upsert --> table
     table --> refresh["task refresh_weather_dashboard<br/>Hourly Weather Report dashboard"]
 ```
 
-The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs every hour on the hour (`0 0 * * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/weather_hourly_ingestor.py` with `--table-name workspace.default.${bundle.target}_hourly_weather_report`. The dashboard refresh task runs after it.
+The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs every hour on the hour (`0 0 * * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/weather_hourly_ingestor.py` with `--table-name ${var.catalog}.${var.schema}.hourly_weather_report`. The dashboard refresh task runs after it.
+
+### Writes
+
+- The table is created on the first run. After that, each run is a single `MERGE WITH SCHEMA EVOLUTION` on `station_id` and `observation_timestamp`: matching rows are updated, new rows are inserted, and new columns are added to the table.
+- Source rows are deduplicated on those two keys first (the last one wins), because `MERGE` fails if several source rows match one target row.
+- The table name is interpolated into SQL, so the ingestor rejects anything other than one to three dot-separated identifiers (`table`, `schema.table` or `catalog.schema.table`).
 
 ## Tech stack
 
@@ -66,6 +72,10 @@ The tests do not need Spark. They register `MagicMock` stubs for `pyspark` in `s
 
 ## Deploy to Databricks
 
+The workspace host is deliberately not set in `databricks.yml` because this repository is public. It comes from the `DATABRICKS_HOST` environment variable (a repository secret in CI) or from your CLI profile.
+
+The `workspace.dev` and `workspace.prod` schemas must exist before you deploy or run the job; the bundle does not create them. If you have data in the old `workspace.default` tables, see [Migrating from `workspace.default`](../README.md#migrating-from-workspacedefault) before deploying.
+
 ```bash
 databricks configure
 databricks bundle validate
@@ -78,20 +88,20 @@ databricks bundle deploy --target prod
 | | `dev` (default) | `prod` |
 |---|---|---|
 | Mode | `development` | `production` |
-| Table | `workspace.default.dev_hourly_weather_report` | `workspace.default.prod_hourly_weather_report` |
+| Table | `workspace.dev.hourly_weather_report` | `workspace.prod.hourly_weather_report` |
 | Job schedule | Paused | Unpaused (`pause_status: UNPAUSED` override) |
 | Resource names | Prefixed with `[dev <your user name>]` | Not prefixed |
-| Permissions | Bundle defaults | `users` group gets `CAN_MANAGE` |
+| Permissions | Bundle defaults | `users` group gets `CAN_VIEW` |
 
 Both targets deploy to `/Workspace/Users/<current user>/GitHub Repository Bundles/hourly_weather_report/<target>`.
 
-Known issue: `resources/weather_dashboard.lvdash.json` queries `workspace.default.prod_hourly_weather_report` directly. A dev deployment writes to the `dev_` table, but its dashboard still shows prod data.
+The dashboard query names the table without a catalog or schema. `resources/weather_dashboard.yml` sets `dataset_catalog` and `dataset_schema` from the bundle variables, so each target's dashboard reads its own table.
 
 ## Configuration
 
 - Add stations in `src/constants/weather_constants.py` via `WEATHER_STATION_IDS`.
-- On Databricks, the table name comes from the `--table-name` parameter in `resources/weather_job.yml`. `WEATHER_TABLE_NAME` is only the default used when `--table-name` is not passed. It can be set through the `WEATHER_TABLE_NAME` environment variable, or built from `WEATHER_TABLE_CATALOG`, `WEATHER_TABLE_SCHEMA` and `BUNDLE_TARGET` (defaults: `workspace.default.dev_hourly_weather_report`).
-- Adjust schedule in `resources/weather_job.yml`. If you rename the table, also update the query in `resources/weather_dashboard.lvdash.json`.
+- On Databricks, the table name comes from the `--table-name` parameter in `resources/weather_job.yml`. `WEATHER_TABLE_NAME` is only the default used when `--table-name` is not passed. It can be set through the `WEATHER_TABLE_NAME` environment variable, or built from `WEATHER_TABLE_CATALOG`, `WEATHER_TABLE_SCHEMA` and `BUNDLE_TARGET` (default: `workspace.dev.hourly_weather_report`; if `WEATHER_TABLE_SCHEMA` is unset, the schema is taken from `BUNDLE_TARGET`).
+- Adjust schedule in `resources/weather_job.yml`. If you rename the table, also update the query in `resources/weather_dashboard.lvdash.json`. Keep the query free of a catalog or schema, or the dashboard stops following the target.
 
 ## Results
 

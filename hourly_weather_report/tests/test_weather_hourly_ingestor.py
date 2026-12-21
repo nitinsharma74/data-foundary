@@ -1,7 +1,10 @@
+import json
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pandas as pd
+import pytest
 
 _spark_session = MagicMock()
 _spark_session.builder = MagicMock()
@@ -28,6 +31,20 @@ def _patch_spark(monkeypatch, spark):
     fake_session = MagicMock()
     fake_session.builder.getOrCreate.return_value = spark
     monkeypatch.setattr(weather_hourly_ingestor, "SparkSession", fake_session)
+
+
+def _observations(*rows):
+    return pd.DataFrame(rows, columns=["station_id", "observation_timestamp", "temperature_value"])
+
+
+def _existing_table_app(monkeypatch):
+    spark = MagicMock()
+    spark.catalog.tableExists.return_value = True
+    _patch_spark(monkeypatch, spark)
+    app = weather_hourly_ingestor.WeatherHourlyIngestor(table_name="workspace.dev.weather")
+    app.schema = MagicMock()
+    app.schema.fieldNames.return_value = ["station_id", "observation_timestamp", "temperature_value"]
+    return app, spark
 
 
 def test_fetch_hourly_weather_parses_rows(monkeypatch):
@@ -70,7 +87,77 @@ def test_write_table_inserts_when_missing(monkeypatch):
     _patch_spark(monkeypatch, spark)
 
     app = weather_hourly_ingestor.WeatherHourlyIngestor()
-    app.write_table(pd.DataFrame([{"station_id": "KJFK"}]))
+    app.write_table(_observations(("KJFK", "2026-01-01T00:00:00+00:00", 1.0)))
 
     spark_df.write.format.assert_called_with("delta")
     spark_df.write.format.return_value.mode.assert_called_with("overwrite")
+
+
+def test_write_table_runs_a_single_merge_when_table_exists(monkeypatch):
+    app, spark = _existing_table_app(monkeypatch)
+    spark_df = spark.createDataFrame.return_value
+
+    app.write_table(
+        _observations(
+            ("KJFK", "2026-01-01T00:00:00+00:00", 1.0),
+            ("KSFO", "2026-01-01T00:00:00+00:00", 2.0),
+        )
+    )
+
+    spark.sql.assert_called_once()
+    sql = spark.sql.call_args.args[0]
+    assert sql.startswith("MERGE WITH SCHEMA EVOLUTION INTO workspace.dev.weather AS target")
+    assert "target.station_id = source.station_id" in sql
+    assert "target.observation_timestamp = source.observation_timestamp" in sql
+    assert "DELETE" not in sql
+    spark_df.write.format.assert_not_called()
+    view = spark_df.createOrReplaceTempView.call_args.args[0]
+    spark.catalog.dropTempView.assert_called_once_with(view)
+
+
+def test_write_table_keeps_last_duplicate_source_row(monkeypatch):
+    app, spark = _existing_table_app(monkeypatch)
+
+    app.write_table(
+        _observations(
+            ("KJFK", "2026-01-01T00:00:00+00:00", 1.0),
+            ("KJFK", "2026-01-01T00:00:00+00:00", 2.0),
+            ("KJFK", "2026-01-01T01:00:00+00:00", 3.0),
+        )
+    )
+
+    written = spark.createDataFrame.call_args.args[0]
+    assert written["temperature_value"].tolist() == [2.0, 3.0]
+
+
+def test_write_table_drops_temp_view_when_merge_fails(monkeypatch):
+    app, spark = _existing_table_app(monkeypatch)
+    spark.sql.side_effect = RuntimeError("merge failed")
+
+    with pytest.raises(RuntimeError, match="merge failed"):
+        app.write_table(_observations(("KJFK", "2026-01-01T00:00:00+00:00", 1.0)))
+
+    spark.catalog.dropTempView.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", "1table", "a..b", "a.b.c.d", "t; DROP TABLE x", "t`", "t\n"],
+)
+def test_rejects_unsafe_table_names(monkeypatch, name):
+    _patch_spark(monkeypatch, MagicMock())
+
+    with pytest.raises(ValueError, match="Invalid table name"):
+        weather_hourly_ingestor.WeatherHourlyIngestor(table_name=name)
+
+
+def test_bundle_config_follows_the_target_schema():
+    resources = Path(__file__).resolve().parents[1] / "resources"
+    dashboard = json.loads((resources / "weather_dashboard.lvdash.json").read_text())
+    query = "".join(line for d in dashboard["datasets"] for line in d["queryLines"])
+    assert "from hourly_weather_report " in query
+    assert "workspace." not in query
+    dashboard_yml = (resources / "weather_dashboard.yml").read_text()
+    assert "dataset_catalog: ${var.catalog}" in dashboard_yml
+    assert "dataset_schema: ${var.schema}" in dashboard_yml
+    assert '"${var.catalog}.${var.schema}.hourly_weather_report"' in (resources / "weather_job.yml").read_text()

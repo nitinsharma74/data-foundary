@@ -294,7 +294,7 @@ def test_extract_comments_drops_comments_without_id(spark_session: SparkSession)
 
 @pytest.mark.parametrize(
     "name",
-    ["workspace.default.dev_reddit_data", "workspace.default.prod_reddit_data_comments", "_t1"],
+    ["workspace.dev.reddit_data", "workspace.prod.reddit_data_comments", "_t1"],
 )
 def test_validate_table_name_accepts_safe_names(name):
     _validate_table_name(name)

@@ -76,7 +76,7 @@ flowchart TD
 - Comments arrive as a JSON string column of nested `replies`. They are flattened with `mapInPandas` for Databricks Serverless compatibility. Top-level comments get a null `parent_id`; replies point at their parent's `comment_id`.
 - Each table is created on the first run and merged into afterwards. Posts are written before comments are extracted.
 
-The job (`reddit-sentiment-analysis-daily`, defined in `resources/reddit_job.yml`) runs daily at 09:00 (`0 0 9 * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/get_reddit_data.py` with `--table-name workspace.default.${bundle.target}_reddit_data`. The dashboard refresh task runs after it.
+The job (`reddit-sentiment-analysis-daily`, defined in `resources/reddit_job.yml`) runs daily at 09:00 (`0 0 9 * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/get_reddit_data.py` with `--table-name ${var.catalog}.${var.schema}.reddit_data`. The dashboard refresh task runs after it.
 
 ## Where the fixture comes from
 
@@ -106,6 +106,7 @@ flowchart LR
 - `resources/reddit_analysis.lvdash.json` - dashboard definition
 - `tests/conftest.py` - session-scoped local Spark fixture (with Delta when `delta-spark` is installed)
 - `tests/test_get_reddit_data.py` - tests for fixture loading, cleaning, comment flattening, table name validation and Delta create/merge
+- `tests/test_bundle_config.py` - checks that the job and dashboard follow the target schema
 - `databricks.yml` - Databricks Asset Bundle configuration
 
 ## Running locally (development)
@@ -148,12 +149,16 @@ CI runs the same suite with `uv run --locked --no-default-groups --group test py
 
 ```bash
 cd reddit_sentiment_analysis
-uv run python src/get_reddit_data.py --table-name workspace.default.dev_reddit_data
+uv run python src/get_reddit_data.py --table-name workspace.dev.reddit_data
 ```
 
 `--table-name` is required; the script raises an error without it.
 
 ## Deploy to Databricks (Asset Bundle)
+
+The workspace host is deliberately not set in `databricks.yml` because this repository is public. It comes from the `DATABRICKS_HOST` environment variable (a repository secret in CI) or from your CLI profile.
+
+The `workspace.dev` and `workspace.prod` schemas must exist before you deploy or run the job; the bundle does not create them. If you have data in the old `workspace.default` tables, see [Migrating from `workspace.default`](../README.md#migrating-from-workspacedefault) before deploying.
 
 ```bash
 cd reddit_sentiment_analysis
@@ -169,14 +174,14 @@ The job definition in `resources/reddit_job.yml` runs the ETL task and then refr
 | | `dev` (default) | `prod` |
 |---|---|---|
 | Mode | `development` | `production` |
-| Tables | `workspace.default.dev_reddit_data`, `workspace.default.dev_reddit_data_comments` | `workspace.default.prod_reddit_data`, `workspace.default.prod_reddit_data_comments` |
+| Tables | `workspace.dev.reddit_data`, `workspace.dev.reddit_data_comments` | `workspace.prod.reddit_data`, `workspace.prod.reddit_data_comments` |
 | Job schedule | Paused | Unpaused (`pause_status: UNPAUSED` override) |
 | Resource names | Prefixed with `[dev <your user name>]` | Not prefixed |
-| Permissions | Bundle defaults | `users` group gets `CAN_MANAGE` |
+| Permissions | Bundle defaults | `users` group gets `CAN_VIEW` |
 
 Both targets deploy to `/Workspace/Users/<current user>/GitHub Repository Bundles/reddit_sentiment_analysis/<target>`.
 
-Known issue: `resources/reddit_analysis.lvdash.json` queries `prod_reddit_data` and `prod_reddit_data_comments` (unqualified names) in both targets. A dev deployment writes to the `dev_` tables, but its dashboard still shows prod data. If you rename a table, update the dashboard queries too.
+The dashboard queries name `reddit_data` and `reddit_data_comments` without a catalog or schema. `resources/reddit_dashboard.yml` sets `dataset_catalog` and `dataset_schema` from the bundle variables, so each target's dashboard reads its own tables. If you rename a table, update the dashboard queries too.
 
 ## Notes
 

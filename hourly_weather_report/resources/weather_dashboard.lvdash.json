@@ -5,7 +5,7 @@
       "displayName": "Hourly Weather Dataset",
       "queryLines": [
         "select station_id, station_name, observation_timestamp, text_description, temperature_value, temperature_unit, wind_speed_value, wind_speed_unit, wind_direction_value, wind_direction_unit, visibility_value, visibility_unit, max_temperature_last_24_hours_value, min_temperature_last_24_hours_value ",
-        "from workspace.default.prod_hourly_weather_report ",
+        "from hourly_weather_report ",
         "where observation_timestamp >= current_timestamp() - INTERVAL 30 days"
       ]
     }

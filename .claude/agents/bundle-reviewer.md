@@ -20,9 +20,9 @@ You review the Databricks Asset Bundle configuration of the `data-foundary` mono
    - Every `environment_key` used by a task is declared in `environments`.
    - Every `depends_on.task_key` exists.
    - Every `dashboard_task.dashboard_id: ${resources.dashboards.<name>.id}` points to a dashboard defined in `resources/*_dashboard.yml`, and that dashboard's `file_path` exists relative to `resources/`.
-4. **Table names vs dashboards.** The job writes to `workspace.default.${bundle.target}_<name>` (via `--table-name`). The reddit job also writes `<table>_comments`. Extract every table referenced in the `*.lvdash.json` queries (look for `FROM`/`JOIN`, both fully qualified and bare names) and compare:
+4. **Table names vs dashboards.** The job writes to `${var.catalog}.${var.schema}.<name>` (via `--table-name`), and the dashboard resource sets `dataset_catalog`/`dataset_schema` to the same variables. The reddit job also writes `<table>_comments`. Extract every table referenced in the `*.lvdash.json` queries (look for `FROM`/`JOIN`, both fully qualified and bare names) and compare:
    - The table base names must match what the job writes.
-   - Flag a hardcoded target prefix (for example `prod_...` in the dashboard). With it, the dev dashboard reads prod data and a dev deploy never shows dev output. Report it as a warning, not a failure, because it may be intentional.
+   - Flag a hardcoded catalog or schema in a query (for example `workspace.prod.<name>`). It overrides the dashboard's `dataset_schema`, so the dev dashboard would read prod data.
    - Flag views or tables the dashboard reads that no job in the repo produces (for example `enriched_reddit_data`), so the user knows they are managed elsewhere.
 5. **Code ↔ config.** Every `--table-name` parameter is accepted by the script's argparse.
 6. **Secrets and environment-specific values.** There must be no tokens, hosts or passwords in YAML or JSON. Report the pinned `warehouse_id` values (that is expected) but never print any other credential-like strings.

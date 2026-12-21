@@ -6,11 +6,11 @@ A collection of small, end-to-end data engineering projects built on **Databrick
 
 | Project | Source | Schedule | Output |
 |---|---|---|---|
-| [`hourly_weather_report`](hourly_weather_report/README.md) | NOAA API (`api.weather.gov`): latest observations for KJFK, KSFO and KDFW | Hourly, on the hour (America/Mexico_City) | `<target>_hourly_weather_report` Delta table and the *Hourly Weather Report* dashboard |
-| [`reddit_sentiment_analysis`](reddit_sentiment_analysis/README.md) | r/Crunchyroll posts and comments, already scored for sentiment and classified, from a fixture CSV | Daily at 09:00 (America/Mexico_City) | `<target>_reddit_data` and `<target>_reddit_data_comments` Delta tables and the *Reddit Sentiment Analysis* dashboard |
+| [`hourly_weather_report`](hourly_weather_report/README.md) | NOAA API (`api.weather.gov`): latest observations for KJFK, KSFO and KDFW | Hourly, on the hour (America/Mexico_City) | `workspace.<target>.hourly_weather_report` Delta table and the *Hourly Weather Report* dashboard |
+| [`reddit_sentiment_analysis`](reddit_sentiment_analysis/README.md) | r/Crunchyroll posts and comments, already scored for sentiment and classified, from a fixture CSV | Daily at 09:00 (America/Mexico_City) | `workspace.<target>.reddit_data` and `workspace.<target>.reddit_data_comments` Delta tables and the *Reddit Sentiment Analysis* dashboard |
 
 ### hourly_weather_report
-Fetches the latest NOAA observation for each configured station, flattens it into one row per station, and writes it to Delta. Reruns are idempotent: rows with the same station and observation timestamp are replaced, so no duplicates build up. To add a station, add it to `WEATHER_STATION_IDS` in `src/constants/weather_constants.py`.
+Fetches the latest NOAA observation for each configured station, flattens it into one row per station, and writes it to Delta. Reruns are idempotent: a single `MERGE` on station and observation timestamp updates matching rows and inserts new ones, so no duplicates build up. To add a station, add it to `WEATHER_STATION_IDS` in `src/constants/weather_constants.py`.
 
 ### reddit_sentiment_analysis
 Loads Reddit post data with Spark and normalizes it: types, booleans, timestamps, HTML entities and nulls. Each post carries its comments as nested JSON, and the pipeline flattens these into a separate table that keeps the parent/child links. Both tables are upserted with `MERGE INTO`, so reruns update existing rows and add new ones.
@@ -31,15 +31,15 @@ flowchart LR
     fix -->|"copy CSV"| fixtures["reddit_sentiment_analysis/fixtures/<br/>reddit_crunchyroll_Ndays.csv"]
 
     subgraph weather["hourly_weather_report bundle"]
-        noaa["api.weather.gov"] --> wjob["weather_hourly_ingestor.py"] --> wtable[("target_hourly_weather_report")] --> wdash["Hourly Weather Report dashboard"]
+        noaa["api.weather.gov"] --> wjob["weather_hourly_ingestor.py"] --> wtable[("hourly_weather_report")] --> wdash["Hourly Weather Report dashboard"]
     end
 
     subgraph reddit["reddit_sentiment_analysis bundle"]
-        fixtures --> rjob["get_reddit_data.py"] --> rtables[("target_reddit_data<br/>target_reddit_data_comments")] --> rdash["Reddit Sentiment Analysis dashboard"]
+        fixtures --> rjob["get_reddit_data.py"] --> rtables[("reddit_data<br/>reddit_data_comments")] --> rdash["Reddit Sentiment Analysis dashboard"]
     end
 ```
 
-`target` is the bundle target (`dev` or `prod`), and every table lives in `workspace.default`.
+Every table lives in `workspace.<target>`, where `<target>` is the bundle target (`dev` or `prod`).
 
 ## How each pipeline runs
 
@@ -51,9 +51,11 @@ Each bundle's `resources/` folder defines:
 - a two-task job: the ETL script, then a refresh of the dashboard,
 - the dashboard resource and its `.lvdash.json` definition.
 
-Tables are prefixed with the deployment target (`dev_` or `prod_`). This keeps dev and prod data separate inside `workspace.default`. The `dev` target is the default: it deploys in development mode, which prefixes resource names and keeps the job schedule paused. The `prod` target unpauses the schedule.
+Each target has its own schema (`workspace.dev` or `workspace.prod`), which keeps dev and prod data separate. The job builds its table name from the `catalog` and `schema` bundle variables, and the dashboard resource passes the same variables as `dataset_catalog` and `dataset_schema`, so each dashboard reads the tables of its own target. Both schemas must exist before you deploy or run a job; the bundles do not create them. The `dev` target is the default: it deploys in development mode, which prefixes resource names and keeps the job schedule paused. The `prod` target unpauses the schedule and gives the `users` group `CAN_VIEW`.
 
-Known issue: both dashboard definitions query the `prod_` tables, whichever target they are deployed to. A dev deployment writes to `dev_` tables, but its dashboard still shows prod data.
+## Migrating from `workspace.default`
+
+Tables used to be named `workspace.default.<target>_<name>`. [`scripts/migrate_to_target_schemas.sql`](scripts/migrate_to_target_schemas.sql) is a one-time migration that you run by hand in the Databricks SQL editor, one step at a time (not "Run all"). Step 1 creates the schemas and copies the existing tables, and must run before the first deploy. Step 2 runs after the prod deploy and copies weather rows written in between. The old tables are not dropped. See the comments in the script, including the note about table grants.
 
 ## Tech stack
 
@@ -62,6 +64,8 @@ Python · pandas · PySpark · Delta Lake · Databricks Asset Bundles · Lakevie
 ## Getting started
 
 Prerequisites: Python 3.10–3.12, [uv](https://docs.astral.sh/uv/), and the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/index.html) configured with `databricks configure`.
+
+The workspace host is deliberately left out of `databricks.yml` because this repository is public. The CLI takes it from the `DATABRICKS_HOST` environment variable (a repository secret in CI) or from your CLI profile.
 
 Every project is self-contained, so run all commands from inside its folder:
 
@@ -78,7 +82,7 @@ UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest
 
 The Reddit tests use the `test` dependency group (OSS `pyspark` 3.5 and `delta-spark` 3.3). That group conflicts with the `dev` group (`databricks-connect`), because both install into the same `pyspark/` package directory. Keep the test group in its own virtualenv (`.venv-test/`, which is gitignored) so it does not break `.venv`. See [`reddit_sentiment_analysis/README.md`](reddit_sentiment_analysis/README.md#run-tests) for details.
 
-Deploy a bundle:
+Deploy a bundle (the `workspace.dev` and `workspace.prod` schemas must already exist):
 
 ```bash
 databricks bundle validate
@@ -90,7 +94,7 @@ databricks bundle deploy --target prod   # schedule unpaused
 
 ```mermaid
 flowchart LR
-    push["push (any branch)"] --> tests
+    push["push (branches other than main)"] --> tests
     pr["pull request"] --> tests
     subgraph tests["tests.yml"]
         wt["pytest job<br/>hourly_weather_report"]
@@ -98,19 +102,17 @@ flowchart LR
     end
 
     prmain["pull request to main"] --> validate
-    pushmain["push to main"] --> deploy
+    pushmain["push to main"] --> test
     subgraph deployyml["deploy.yml"]
         validate["validate job<br/>bundle validate, both bundles"]
-        deploy["deploy job<br/>validate + deploy both bundles<br/>to secrets.BUNDLE_TARGET"]
+        test["test job<br/>calls tests.yml"] -->|"needs"| deploy["deploy job<br/>validate + deploy both bundles<br/>to secrets.BUNDLE_TARGET"]
     end
 ```
 
-- **Tests** (`.github/workflows/tests.yml`) run on every push and pull request, with two jobs:
+- **Tests** (`.github/workflows/tests.yml`) run on every pull request and on pushes to branches other than `main` (pushes to `main` run them through `deploy.yml`, using `workflow_call`). There are two jobs:
   - `pytest`: `hourly_weather_report` on Python 3.11, installing `requirements.txt` with pip.
   - `reddit-pytest`: `reddit_sentiment_analysis` with Java 17 (Temurin), uv and Python 3.11, running `uv run --locked --no-default-groups --group test pytest`.
-- **Deploy** (`.github/workflows/deploy.yml`): pull requests to `main` validate both bundles. A push to `main` validates and deploys both bundles to the target set in the `BUNDLE_TARGET` secret. The workflow needs the `DATABRICKS_HOST` and `DATABRICKS_TOKEN` secrets.
-
-The two workflows are independent: the deploy does not wait for the tests to pass.
+- **Deploy** (`.github/workflows/deploy.yml`): pull requests to `main` validate both bundles. A push to `main` runs both test jobs and, only if they pass, validates and deploys both bundles. Validation and deployment use the same `--target`, set by the `BUNDLE_TARGET` secret. The workflow needs the `DATABRICKS_HOST`, `DATABRICKS_TOKEN` and `BUNDLE_TARGET` secrets.
 
 ## Repository structure
 
@@ -118,7 +120,7 @@ The two workflows are independent: the deploy does not wait for the tests to pas
 data-foundary/
 ├── hourly_weather_report/      # NOAA weather ETL bundle
 ├── reddit_sentiment_analysis/  # Reddit sentiment ETL bundle (input CSV in fixtures/)
-├── scripts/                    # Offline tools that build the Reddit fixture CSV
+├── scripts/                    # Offline tools: Reddit fixture CSV builders and a one-time table migration SQL
 ├── .github/workflows/          # Test and deploy pipelines
 ├── .claude/agents/             # Claude Code subagents (reviewers, test writer, scaffolder, docs)
 └── CLAUDE.md                   # Guidance for Claude Code

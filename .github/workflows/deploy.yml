@@ -27,16 +27,21 @@ jobs:
         DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
         DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       working-directory: hourly_weather_report
-      run: databricks bundle validate
+      run: databricks bundle validate --target ${{ secrets.BUNDLE_TARGET }}
 
     - name: Validate reddit bundle
       env:
         DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
         DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       working-directory: reddit_sentiment_analysis
-      run: databricks bundle validate
+      run: databricks bundle validate --target ${{ secrets.BUNDLE_TARGET }}
+
+  test:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'nektos/act' }}
+    uses: ./.github/workflows/tests.yml
 
   deploy:
+    needs: test
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'nektos/act' }}
     runs-on: ubuntu-latest
 
@@ -56,7 +61,7 @@ jobs:
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         working-directory: hourly_weather_report
         run: |
-          databricks bundle validate
+          databricks bundle validate --target ${{ secrets.BUNDLE_TARGET }}
           databricks bundle deploy --target ${{ secrets.BUNDLE_TARGET }} --auto-approve
 
       - name: Deploy Reddit Bundle
@@ -65,5 +70,5 @@ jobs:
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         working-directory: reddit_sentiment_analysis
         run: |
-          databricks bundle validate
+          databricks bundle validate --target ${{ secrets.BUNDLE_TARGET }}
           databricks bundle deploy --target ${{ secrets.BUNDLE_TARGET }} --auto-approve

@@ -15,7 +15,7 @@ resources:
             python_file: ${workspace.file_path}/src/get_reddit_data.py
             parameters:
               - "--table-name"
-              - "workspace.default.${bundle.target}_reddit_data"
+              - "${var.catalog}.${var.schema}.reddit_data"
         - task_key: refresh_reddit_dashboard
           depends_on:
             - task_key: run_reddit_sentiment_analysis
