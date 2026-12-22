@@ -20,3 +20,19 @@ def test_dashboard_and_job_follow_the_target_schema():
     assert "dataset_catalog: ${var.catalog}" in dashboard_yml
     assert "dataset_schema: ${var.schema}" in dashboard_yml
     assert '"${var.catalog}.${var.schema}.reddit_data"' in (RESOURCES / "reddit_job.yml").read_text()
+
+
+def test_dashboard_widgets_do_not_overlap_on_any_page():
+    dashboard = json.loads((RESOURCES / "reddit_analysis.lvdash.json").read_text())
+
+    for page in dashboard["pages"]:
+        boxes = [(w["widget"]["name"], w["position"]) for w in page.get("layout", [])]
+        for i, (name_a, a) in enumerate(boxes):
+            for name_b, b in boxes[i + 1 :]:
+                overlaps = (
+                    a["x"] < b["x"] + b["width"]
+                    and b["x"] < a["x"] + a["width"]
+                    and a["y"] < b["y"] + b["height"]
+                    and b["y"] < a["y"] + a["height"]
+                )
+                assert not overlaps, f"{page['displayName']}: {name_a} overlaps {name_b}"

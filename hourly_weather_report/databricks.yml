@@ -6,7 +6,6 @@ bundle:
 
 include:
   - resources/*.yml
-  - resources/*/*.yml
 
 # Variable declarations. These variables are assigned in the dev/prod targets below.
 variables:
@@ -31,7 +30,7 @@ targets:
   prod:
     mode: production
     workspace:
-      # We explicitly deploy to a single user home to avoid multiple copies.
+      # Deploy prod from one account only: another account gets its own copy of the job.
       root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
     variables:
       catalog: workspace

@@ -16,6 +16,8 @@ def spark_session(tmp_path_factory) -> SparkSession:
         .appName("reddit-data-tests")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", "1")
+        # Serverless uses Arrow; without it pandas NaN loads as the string "NaN".
+        .config("spark.sql.execution.arrow.pyspark.enabled", "true")
         .config("spark.ui.enabled", "false")
         .config("spark.sql.warehouse.dir", str(warehouse_dir))
         .config("spark.driver.extraJavaOptions", f"-Dderby.system.home={warehouse_dir}")

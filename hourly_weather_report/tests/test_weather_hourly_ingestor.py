@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 
 import pandas as pd
 import pytest
+import requests
 
 _spark_session = MagicMock()
 _spark_session.builder = MagicMock()
@@ -77,6 +78,66 @@ def test_fetch_hourly_weather_parses_rows(monkeypatch):
     assert isinstance(df, pd.DataFrame)
     assert df["station_id"].tolist() == ["KJFK", "KJFK", "KJFK"]
     assert df.loc[0, "temperature_value"] == -1
+
+
+def _app_with_responses(monkeypatch, responses):
+    """App whose fetch of station N gets responses[N]: an exception or a properties value."""
+
+    def fake_get(url, **kwargs):
+        station_id = url.split("/")[-3]
+        outcome = responses[station_id]
+        if isinstance(outcome, Exception):
+            raise outcome
+        response = MagicMock()
+        response.json.return_value = {"properties": outcome}
+        return response
+
+    monkeypatch.setattr(weather_hourly_ingestor.requests, "get", fake_get)
+    _patch_spark(monkeypatch, MagicMock())
+    app = weather_hourly_ingestor.WeatherHourlyIngestor(station_ids=list(responses))
+    app.write_table = MagicMock()
+    return app
+
+
+_GOOD = {"timestamp": "2026-01-01T00:30:00+00:00"}
+
+
+@pytest.mark.parametrize("failure", [requests.ConnectionError("down"), {"timestamp": "bad"}])
+def test_run_writes_good_rows_then_raises_for_failed_station(monkeypatch, failure):
+    app = _app_with_responses(monkeypatch, {"KJFK": _GOOD, "KSFO": failure, "KDFW": _GOOD})
+
+    with pytest.raises(RuntimeError, match="KSFO"):
+        app.run()
+
+    written = app.write_table.call_args.args[0]
+    assert written["station_id"].tolist() == ["KJFK", "KDFW"]
+
+
+@pytest.mark.parametrize("properties", [None, {}, {"timestamp": None}])
+def test_run_skips_station_without_timestamp(monkeypatch, properties):
+    app = _app_with_responses(monkeypatch, {"KJFK": _GOOD, "KSFO": properties})
+
+    app.run()
+
+    written = app.write_table.call_args.args[0]
+    assert written["station_id"].tolist() == ["KJFK"]
+
+
+def test_run_without_rows_does_not_write(monkeypatch):
+    app = _app_with_responses(monkeypatch, {"KJFK": {}})
+
+    app.run()
+
+    app.write_table.assert_not_called()
+
+
+def test_run_raises_when_every_station_fails(monkeypatch):
+    app = _app_with_responses(monkeypatch, {"KJFK": requests.Timeout("slow")})
+
+    with pytest.raises(RuntimeError, match="KJFK"):
+        app.run()
+
+    app.write_table.assert_not_called()
 
 
 def test_write_table_inserts_when_missing(monkeypatch):

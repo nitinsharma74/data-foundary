@@ -10,12 +10,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest",
-    "databricks-dlt",
     "databricks-connect>=15.4,<15.5",
 ]
-
-[project.scripts]
-main = "databricks_project_bundle.main:main"
 
 [build-system]
 requires = ["hatchling>=1.21"]

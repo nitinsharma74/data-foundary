@@ -51,19 +51,16 @@ The posts table has more columns than shown here; `SCHEMA` in `src/get_reddit_da
 
 ## How the pipeline works
 
-1. Find a fixture file in `fixtures/` matching `reddit_crunchyroll_<days>days.csv`
-2. Load the file into Spark
+1. Find the fixture file in `fixtures/` matching `reddit_crunchyroll_<days>days.csv` (more than one match is an error)
+2. Load the file with pandas and convert it to Spark
 3. Clean and normalize post fields
 4. Parse and flatten JSON comments into rows
 5. Write/merge posts and comments into Delta tables
 
 ```mermaid
 flowchart TD
-    find["_fixture_path()<br/>fixtures/reddit_crunchyroll_Ndays.csv"] --> where{"path under /Workspace/?"}
-    where -->|"yes"| pandas["pandas.read_csv<br/>then spark.createDataFrame"]
-    where -->|"no"| sparkcsv["spark.read.csv<br/>multiLine, escape"]
+    find["_fixture_path()<br/>fixtures/reddit_crunchyroll_Ndays.csv"] --> pandas["pandas.read_csv<br/>then spark.createDataFrame"]
     pandas --> clean["_clean_reddit_dataframe"]
-    sparkcsv --> clean
     clean --> posts["create or MERGE INTO table_name<br/>ON id"]
     clean --> flatten["_extract_comments_dataframe<br/>(mapInPandas)"]
     flatten --> comments["create or MERGE INTO table_name_comments<br/>ON comment_id"]
@@ -72,11 +69,11 @@ flowchart TD
 ```
 
 - Both table names are checked by `_validate_table_name` before Spark starts, because they are interpolated into SQL.
-- Spark can't read workspace files directly, so on Databricks (where the bundle deploys the fixture under `/Workspace/`) the CSV is read with pandas. Locally, Spark reads it with `multiLine=True, escape='"'`, because fields contain embedded newlines and doubled quotes.
+- The CSV is always read with pandas, because Spark can't read workspace files directly (on Databricks the bundle deploys the fixture under `/Workspace/`).
 - Comments arrive as a JSON string column of nested `replies`. They are flattened with `mapInPandas` for Databricks Serverless compatibility. Top-level comments get a null `parent_id`; replies point at their parent's `comment_id`.
-- Each table is created on the first run and merged into afterwards. Posts are written before comments are extracted.
+- Each table is created on the first run and merged into afterwards. Posts are written before comments are extracted. Malformed comments JSON fails the run, and so does a merge whose column names differ from the existing table's.
 
-The job (`reddit-sentiment-analysis-daily`, defined in `resources/reddit_job.yml`) runs daily at 09:00 (`0 0 9 * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/get_reddit_data.py` with `--table-name ${var.catalog}.${var.schema}.reddit_data`. The dashboard refresh task runs after it.
+The job (`reddit-sentiment-analysis-daily`, defined in `resources/reddit_job.yml`) has no schedule, because its input only changes with a deploy: CI runs it after each deploy. Failure emails go to the deploying user. Its first task is a serverless `spark_python_task` that calls `src/get_reddit_data.py` with `--table-name ${var.catalog}.${var.schema}.reddit_data`. The dashboard refresh task runs after it.
 
 ## Where the fixture comes from
 
@@ -94,8 +91,8 @@ flowchart LR
 ```
 
 - `fetch_reddit_data.py` writes `reddit_crunchyroll_<DAYS_BACK>days.csv`. `DAYS_BACK` is a constant in the script.
-- `fix_csv.py` reads the file named by its hardcoded `CSV_FILE` constant. Without flags it only reports problems. `--fix` writes the corrections and `--stats` prints flair statistics.
-- Copy the result into `fixtures/`. Its columns must match `SCHEMA` in `src/get_reddit_data.py`.
+- `fix_csv.py` takes the CSV path as an argument (`fix_csv.py FILE.csv`). Without flags it only reports problems. `--fix` writes the corrections and `--stats` prints flair statistics.
+- Copy the result into `fixtures/`, replacing the old file: only one matching file is allowed. Its columns must match `SCHEMA` in `src/get_reddit_data.py`.
 
 ## Project structure
 
@@ -165,7 +162,10 @@ cd reddit_sentiment_analysis
 databricks bundle validate
 databricks bundle deploy --target dev
 databricks bundle deploy --target prod
+databricks bundle run reddit_sentiment_analysis_daily --target <target>  # after a manual deploy
 ```
+
+Deploy `prod` from one account only: another account gets its own copy of the job.
 
 The job definition in `resources/reddit_job.yml` runs the ETL task and then refreshes the dashboard.
 
@@ -175,7 +175,7 @@ The job definition in `resources/reddit_job.yml` runs the ETL task and then refr
 |---|---|---|
 | Mode | `development` | `production` |
 | Tables | `workspace.dev.reddit_data`, `workspace.dev.reddit_data_comments` | `workspace.prod.reddit_data`, `workspace.prod.reddit_data_comments` |
-| Job schedule | Paused | Unpaused (`pause_status: UNPAUSED` override) |
+| Job schedule | None | None |
 | Resource names | Prefixed with `[dev <your user name>]` | Not prefixed |
 | Permissions | Bundle defaults | `users` group gets `CAN_VIEW` |
 

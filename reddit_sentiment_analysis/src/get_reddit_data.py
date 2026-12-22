@@ -22,7 +22,6 @@ from pyspark.sql.types import (
 logger = logging.getLogger(__name__)
 
 FIXTURE_FILENAME_PATTERN = re.compile(r"reddit_crunchyroll_\d+days\.csv")
-DATABRICKS_WORKSPACE_PREFIX = "/Workspace/"
 TABLE_NAME_PATTERN = re.compile(r"[a-zA-Z_][a-zA-Z0-9_.]*")
 
 SCHEMA = StructType(
@@ -76,6 +75,7 @@ def _fixture_path() -> Path:
 
     Raises:
         FileNotFoundError: If the fixture file cannot be found.
+        ValueError: If a fixtures directory holds more than one matching file.
     """
     candidate_roots = []
     try:
@@ -90,9 +90,15 @@ def _fixture_path() -> Path:
             fixtures_dir = parent / "fixtures"
             searched.append(fixtures_dir)
             if fixtures_dir.exists() and fixtures_dir.is_dir():
-                for candidate in fixtures_dir.iterdir():
-                    if candidate.is_file() and FIXTURE_FILENAME_PATTERN.match(candidate.name):
-                        return candidate
+                matches = sorted(
+                    path for path in fixtures_dir.iterdir()
+                    if path.is_file() and FIXTURE_FILENAME_PATTERN.fullmatch(path.name)
+                )
+                if len(matches) > 1:
+                    names = ", ".join(path.name for path in matches)
+                    raise ValueError(f"Multiple fixture files in {fixtures_dir}: {names}")
+                if matches:
+                    return matches[0]
 
     searched_paths = "\n".join(str(path) for path in searched)
     raise FileNotFoundError(
@@ -104,7 +110,7 @@ def _fixture_path() -> Path:
 def _load_fixture_dataframe(spark: SparkSession) -> DataFrame:
     """Load the fixture CSV file into a Spark DataFrame.
 
-    Handles both local filesystem and Databricks Workspace paths.
+    Reads with pandas because Spark cannot read Databricks Workspace files directly.
 
     Args:
         spark: Active SparkSession.
@@ -114,28 +120,23 @@ def _load_fixture_dataframe(spark: SparkSession) -> DataFrame:
     """
     fixture_path = _fixture_path()
     logger.info(f"Loading fixture data from {fixture_path}")
-    if str(fixture_path).startswith(DATABRICKS_WORKSPACE_PREFIX):
-        pandas_df = pd.read_csv(fixture_path)
-        pandas_df["created_utc"] = pd.to_datetime(
-            pandas_df["created_utc"], errors="coerce", utc=True
-        ).dt.tz_convert(None)
-        return spark.createDataFrame(pandas_df, schema=SCHEMA)
-    # Fields contain embedded newlines and RFC 4180 doubled quotes ("").
-    return spark.read.csv(
-        str(fixture_path), header=True, schema=SCHEMA, multiLine=True, escape='"'
-    )
+    pandas_df = pd.read_csv(fixture_path)
+    pandas_df["created_utc"] = pd.to_datetime(
+        pandas_df["created_utc"], errors="coerce", utc=True
+    ).dt.tz_convert(None)
+    return spark.createDataFrame(pandas_df, schema=SCHEMA)
 
 
 def _unescape_html(col: F.Column) -> F.Column:
     """Unescape common HTML entities and strip whitespace using native Spark functions.
 
     Replaces common HTML entities with their character equivalents:
-    - &amp; -> &
     - &lt; -> <
     - &gt; -> >
     - &quot; -> "
     - &#39; or &apos; -> '
     - &nbsp; -> space
+    - &amp; -> &
 
     Args:
         col: Spark Column containing text with HTML entities.
@@ -149,16 +150,17 @@ def _unescape_html(col: F.Column) -> F.Column:
                 F.regexp_replace(
                     F.regexp_replace(
                         F.regexp_replace(
-                            F.regexp_replace(col, "&amp;", "&"),
-                            "&lt;", "<"
+                            F.regexp_replace(col, "&lt;", "<"),
+                            "&gt;", ">"
                         ),
-                        "&gt;", ">"
+                        "&quot;", '"'
                     ),
-                    "&quot;", '"'
+                    "&#39;|&apos;", "'"
                 ),
-                "&#39;|&apos;", "'"
+                "&nbsp;", " "
             ),
-            "&nbsp;", " "
+            # Last, so "&amp;lt;" stays the literal text "&lt;".
+            "&amp;", "&"
         )
     )
 
@@ -236,12 +238,9 @@ def _extract_comments_dataframe(spark: SparkSession, posts_df: DataFrame) -> Dat
             for _, row in pdf.iterrows():
                 post_id = row["post_id"]
                 comments_json = row["comments"]
-                try:
-                    comments_list = json.loads(comments_json)
-                    if isinstance(comments_list, list):
-                        all_comments.extend(_flatten_comments(comments_list, post_id))
-                except json.JSONDecodeError:
-                    continue
+                comments_list = json.loads(comments_json)
+                if isinstance(comments_list, list):
+                    all_comments.extend(_flatten_comments(comments_list, post_id))
             if all_comments:
                 yield pd.DataFrame(all_comments)
             else:
@@ -300,7 +299,8 @@ def _merge_or_create_table(
     - New rows are inserted
     - Existing rows not in the source are retained
 
-    Schema evolution is not allowed - mismatched schemas will cause an error.
+    Schema evolution is not allowed - source and target must have the same
+    column names (case-insensitive).
 
     Args:
         spark: Active SparkSession.
@@ -312,7 +312,7 @@ def _merge_or_create_table(
         Number of rows processed from the source DataFrame.
 
     Raises:
-        AnalysisException: If schema mismatch occurs during merge.
+        ValueError: If source and target column names differ.
     """
     _validate_table_name(table_name)
 
@@ -327,6 +327,15 @@ def _merge_or_create_table(
         row_count = spark.table(table_name).count()
         logger.info(f"Created table {table_name} with {row_count} rows")
     else:
+        # MERGE with SET * / INSERT * silently drops source columns the target lacks.
+        source_columns = {column.lower() for column in df.columns}
+        target_columns = {column.lower() for column in spark.table(table_name).columns}
+        if source_columns != target_columns:
+            raise ValueError(
+                f"Schema mismatch for {table_name}: "
+                f"only in source {sorted(source_columns - target_columns)}, "
+                f"only in target {sorted(target_columns - source_columns)}"
+            )
         logger.info(f"Merging data into existing table {table_name}")
         # Use unique temp view name to avoid conflicts in concurrent scenarios
         temp_view_name = f"_source_data_{table_name.replace('.', '_')}"

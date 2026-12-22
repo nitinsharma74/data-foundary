@@ -97,14 +97,24 @@ class WeatherHourlyIngestor:
 
     def fetch_hourly_weather(self) -> pd.DataFrame:
         rows = []
+        self.failed_station_ids = []
         for station_id in self.station_ids:
             url = self.base_url.format(station_id=station_id)
             logger.info("Fetching weather for station_id=%s url=%s", station_id, url)
-            resp = requests.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
-            resp.raise_for_status()
-            properties = resp.json().get("properties", {})
+            try:
+                resp = requests.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+                resp.raise_for_status()
+                properties = resp.json().get("properties") or {}
+                timestamp = self._parse_timestamp(properties.get("timestamp"))
+            except (requests.RequestException, ValueError):
+                logger.exception("Fetch failed for station_id=%s", station_id)
+                self.failed_station_ids.append(station_id)
+                continue
+            # The timestamp is a merge key, so a made-up one adds a new row on every run.
+            if timestamp is None:
+                logger.warning("No timestamp for station_id=%s, skipping", station_id)
+                continue
             now_utc = datetime.now(timezone.utc)
-            timestamp = self._parse_timestamp(properties.get("timestamp")) or now_utc
             metrics = {}
             for source_key, prefix in self.METRIC_FIELDS.items():
                 value, unit = self._extract_value(properties.get(source_key))
@@ -160,7 +170,12 @@ class WeatherHourlyIngestor:
             self.table_name,
         )
         df = self.fetch_hourly_weather()
-        self.write_table(df)
+        # An empty frame has no columns, so write_table cannot take it.
+        if not df.empty:
+            self.write_table(df)
+        # Raised after the write so the good rows are kept and the job still fails.
+        if self.failed_station_ids:
+            raise RuntimeError(f"Failed to fetch stations: {', '.join(self.failed_station_ids)}")
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ingest hourly weather observations.")
