@@ -32,9 +32,6 @@ test = [
 [tool.uv]
 conflicts = [[{ group = "dev" }, { group = "test" }]]
 
-[project.scripts]
-main = "reddit_sentiment_analysis.main:main"
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

@@ -1,9 +1,11 @@
 import json
 import pandas as pd
 import pytest
+from pyspark.errors import PythonException
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import BooleanType, LongType, TimestampType
 
+import get_reddit_data
 from conftest import DELTA_AVAILABLE
 from get_reddit_data import (
     COMMENTS_SCHEMA,
@@ -53,7 +55,7 @@ def test_clean_reddit_data_normalizes_fields(spark_session: SparkSession):
     assert isinstance(cleaned_df.schema["is_self"].dataType, BooleanType)
 
 
-# --- fixture loading (regression for the multiLine/escape bug) ---------------
+# --- fixture loading ---------------------------------------------------------
 
 
 def test_load_fixture_row_count_matches_pandas(spark_session: SparkSession, fixture_pandas):
@@ -95,6 +97,26 @@ def test_load_fixture_created_utc_parsed_as_timestamp(spark_session: SparkSessio
     expected = pd.Timestamp(first["created_utc"]).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%S")
     assert raw_df.filter(F.col("created_utc").isNull()).count() == 0
     assert by_id[first["id"]] == expected
+
+
+def test_load_fixture_empty_selftext_is_null(spark_session: SparkSession):
+    raw_df = _load_fixture_dataframe(spark_session)
+
+    assert raw_df.filter(F.col("id") == "1s1os38").first().selftext is None
+
+
+def test_fixture_path_requires_exactly_one_match(tmp_path, monkeypatch):
+    monkeypatch.setattr(get_reddit_data, "__file__", str(tmp_path / "src" / "job.py"))
+    fixtures = tmp_path / "fixtures"
+    fixtures.mkdir()
+    (fixtures / "reddit_crunchyroll_2days.csv").touch()
+    (fixtures / "reddit_crunchyroll_2days.csv.bak").touch()
+
+    assert _fixture_path().name == "reddit_crunchyroll_2days.csv"
+
+    (fixtures / "reddit_crunchyroll_7days.csv").touch()
+    with pytest.raises(ValueError, match="2days.csv, reddit_crunchyroll_7days.csv"):
+        _fixture_path()
 
 
 # --- _flatten_comments (pure Python) ----------------------------------------
@@ -215,7 +237,7 @@ def test_extract_comments_output_schema_and_cleaning(spark_session: SparkSession
             {
                 "id": "c1",
                 "author": "  bob  ",
-                "body": " a &amp; b &lt;3 ",
+                "body": " a &amp; b &lt;3 &amp;lt; ",
                 "score": 5,
                 "created_utc": "2026-03-23T19:17:22+00:00",
                 "replies": [{"id": "c2", "author": "amy", "body": "hi", "score": 1}],
@@ -236,7 +258,7 @@ def test_extract_comments_output_schema_and_cleaning(spark_session: SparkSession
     assert isinstance(comments_df.schema["created_utc"].dataType, TimestampType)
     assert isinstance(comments_df.schema["score"].dataType, LongType)
     assert rows["c1"].author == "bob"
-    assert rows["c1"].body == "a & b <3"
+    assert rows["c1"].body == "a & b <3 &lt;"
     assert rows["c1"].created_utc_str == "2026-03-23 19:17:22"
     assert rows["c2"].parent_id == "c1"
     assert rows["c2"].post_id == "p1"
@@ -263,10 +285,16 @@ def test_extract_comments_null_and_blank_comments_return_empty(spark_session: Sp
     assert comments_df.schema == COMMENTS_SCHEMA
 
 
-def test_extract_comments_skips_malformed_and_non_list_json(spark_session: SparkSession):
+def test_extract_comments_raises_on_malformed_json(spark_session: SparkSession):
+    posts_df = spark_session.createDataFrame([_post_row("p1", "{not json")], schema=SCHEMA)
+
+    with pytest.raises(PythonException, match="JSONDecodeError"):
+        _extract_comments_dataframe(spark_session, posts_df).collect()
+
+
+def test_extract_comments_skips_non_list_json(spark_session: SparkSession):
     posts_df = spark_session.createDataFrame(
         [
-            _post_row("p1", "{not json"),
             _post_row("p2", json.dumps({"id": "x"})),
             _post_row("p3", json.dumps([{"id": "ok"}])),
             _post_row("p4", "[]"),
@@ -373,3 +401,25 @@ def test_merge_or_create_table_upserts_and_retains_rows(spark_session: SparkSess
     assert rows == [("c1", "new"), ("c2", "keep"), ("c3", "added")]
     temp_view = f"_source_data_{table.replace('.', '_')}"
     assert not spark_session.catalog.tableExists(temp_view)
+
+
+@pytest.mark.skipif(not DELTA_AVAILABLE, reason="delta-spark not installed")
+@pytest.mark.parametrize(
+    "schema, row",
+    [
+        ("comment_id string, body string, extra string", ("c1", "new", "x")),
+        ("comment_id string", ("c1",)),
+    ],
+)
+def test_merge_or_create_table_rejects_column_mismatch(spark_session: SparkSession, schema, row):
+    table = "default.reddit_mismatch_test"
+    spark_session.sql(f"DROP TABLE IF EXISTS {table}")
+    original = spark_session.createDataFrame([("c1", "old")], "comment_id string, Body string")
+    _merge_or_create_table(spark_session, original, table, "comment_id")
+
+    with pytest.raises(ValueError, match="Schema mismatch"):
+        _merge_or_create_table(
+            spark_session, spark_session.createDataFrame([row], schema), table, "comment_id"
+        )
+
+    assert [tuple(r) for r in spark_session.table(table).collect()] == [("c1", "old")]

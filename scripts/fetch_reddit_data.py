@@ -2,7 +2,7 @@ import csv
 import json
 import time
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import requests
@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from transformers import pipeline
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import PromptTemplate
+from fix_csv import FLAIR_TO_ISSUE_TYPE
 
 # ================= CONFIG =================
 
@@ -30,9 +31,9 @@ MAX_COMMENTS_PER_POST = 2000  # Maximum comments to fetch per post
 def reddit_get(url: str, params: dict[str, Any] | None = None) -> requests.Response:
     """Safely make a GET request to Reddit with rate limiting and error handling.
     
-    Retries on 429 (rate limit) and other request exceptions.
+    Makes up to 5 attempts on 429 and other request errors; other 4xx raise at once.
     """
-    while True:
+    for attempt in range(1, 6):
         try:
             now = datetime.now(timezone.utc)
             seconds_passed = now.hour * 3600 + now.minute * 60 + now.second
@@ -49,18 +50,17 @@ def reddit_get(url: str, params: dict[str, Any] | None = None) -> requests.Respo
                 timeout=30
             )
 
-            if response.status_code == 429:
-                print("429 received -> sleeping 60 seconds")
-                time.sleep(60)
-                continue
-
             response.raise_for_status()
             time.sleep(REQUEST_DELAY)
             return response
 
         except requests.RequestException as e:
-            print(f"Request error: {e} → sleeping 5 minutes")
-            time.sleep(300)
+            status = getattr(e.response, "status_code", None)
+            if attempt == 5 or (status and 400 <= status < 500 and status != 429):
+                raise
+            wait = 60 if status == 429 else 300
+            print(f"Request error: {e} → sleeping {wait} seconds")
+            time.sleep(wait)
 
 
 # ================= POSTS =================
@@ -195,7 +195,6 @@ def fetch_top_comments(
     
     if not post_id:
         print(f"Could not extract post ID from permalink: {permalink}")
-        return comments
     
     # Count total comments (including nested)
     def count_comments(comment_list: list[dict[str, Any]]) -> int:
@@ -213,7 +212,8 @@ def fetch_top_comments(
     iterations = 0
     max_iterations = 50  # Safety limit to prevent infinite loops
     
-    while total_fetched < target_count and more_objects and iterations < max_iterations:
+    extra = []  # morechildren results are flat; attached to their parents after the loop
+    while post_id and total_fetched < target_count and more_objects and iterations < max_iterations:
         iterations += 1
         more_obj = more_objects.pop(0)
         more_children_ids = more_obj.get("data", {}).get("children", [])
@@ -229,7 +229,7 @@ def fetch_top_comments(
             batch = more_children_ids[i:i + 100]
             additional, new_more = fetch_more_children(post_id, batch, sort="top")
             
-            comments.extend(additional)
+            extra.extend(additional)
             more_objects.extend(new_more)
             
             batch_count = count_comments(additional)
@@ -238,8 +238,35 @@ def fetch_top_comments(
             if batch_count > 0:
                 print(f"  Fetched {batch_count} more comments (total: {total_fetched})")
     
-    print(f"  Final comment count: {total_fetched}")
+    attach_to_parents(comments, extra)
+    print(f"  Final comment count: {count_comments(comments)}")
     return comments
+
+
+def attach_to_parents(comments: list[dict[str, Any]], extra: list[dict[str, Any]]) -> None:
+    """Put each flat comment under its parent's replies and drop the temporary parent_id.
+
+    A comment whose parent is the post, or is never found, stays at top level.
+    """
+    by_id: dict[str, dict[str, Any]] = {}
+    parents = []  # (comment, parent_id) for the extra comments not seen before
+
+    def index(comment: dict[str, Any]) -> None:
+        comment.pop("parent_id", None)
+        by_id[comment["id"]] = comment
+        for reply in comment["replies"]:
+            index(reply)
+
+    for comment in comments:
+        index(comment)
+    for comment in extra:
+        if comment["id"] not in by_id:
+            parents.append((comment, comment.get("parent_id") or ""))
+            index(comment)
+
+    for comment, parent_id in parents:
+        parent = by_id.get(parent_id[3:]) if parent_id.startswith("t1_") else None
+        (parent["replies"] if parent else comments).append(comment)
 
 
 def parse_comments_with_more(
@@ -265,6 +292,7 @@ def parse_comments_with_more(
             if d.get("author") != "AutoModerator":
                 comment = {
                     "id": d.get("id"),
+                    "parent_id": d.get("parent_id"),
                     "author": d.get("author"),
                     "body": d.get("body"),
                     "score": d.get("score"),
@@ -289,19 +317,6 @@ def parse_comments_with_more(
             more_objects.append(child)
 
     return results, more_objects
-
-
-def parse_comments(children: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Recursively parse comment objects from Reddit API response.
-    
-    Args:
-        children: List of comment objects from Reddit API
-    
-    Returns:
-        List of comment dictionaries with id, author, body, score, timestamp, and nested replies
-    """
-    comments, _ = parse_comments_with_more(children)
-    return comments
 
 
 def get_sentiment_bucket(score: float) -> str:
@@ -387,18 +402,6 @@ class PlatformResult(BaseModel):
         default=Platform.unknown,
         description="The platform mentioned in the post. Use 'Unknown' if no device is mentioned."
     )
-
-
-# Flair to category mapping (used as high-priority hint, LLM confirms)
-FLAIR_HINT_MAP: dict[str, list[str]] = {
-    "News": ["Announcements"],
-    "Discord": ["Announcements", "General Discussion"],
-    "Streaming Catalog": ["Licensing/Catalog"],
-    "Service Discussion": ["General Discussion"],
-    "Account/Membership": ["Account", "Billing"],
-    "Streaming | Technical Issue": ["UX/App", "Playback"],
-    "Dubs": ["Licensing/Catalog", "General Discussion", "Content"],
-}
 
 
 # Issue Category Prompt (used when flair is ambiguous or missing)
@@ -503,8 +506,8 @@ def extract_categories(
     issue_type = "Unknown"
     try:
         # Build flair hint based on mapping
-        if flair and flair in FLAIR_HINT_MAP:
-            options = FLAIR_HINT_MAP[flair]
+        if flair and flair in FLAIR_TO_ISSUE_TYPE:
+            options = FLAIR_TO_ISSUE_TYPE[flair]
             if len(options) == 1:
                 flair_hint = f"FLAIR HINT (HIGH PRIORITY): Post has '{flair}' flair. This strongly suggests: {options[0]}. Only choose differently if content CLEARLY contradicts this.\n\n"
             else:
@@ -522,8 +525,8 @@ def extract_categories(
         issue_type = result.issue_category.value if result.issue_category else "Unknown"
         
         # Log with flair alignment info
-        if flair and flair in FLAIR_HINT_MAP:
-            expected = FLAIR_HINT_MAP[flair]
+        if flair and flair in FLAIR_TO_ISSUE_TYPE:
+            expected = FLAIR_TO_ISSUE_TYPE[flair]
             if issue_type in expected:
                 print(f"  [ISSUE] flair-aligned: '{flair}' → {issue_type}")
             else:
@@ -613,13 +616,13 @@ def summarize_post(
 
 def main() -> None:
     """Main entry point for Reddit data fetching and analysis.
-    
+
     Fetches posts from the configured subreddit, analyzes sentiment using a
     transformer model, generates summaries with an LLM, and writes results to CSV.
     """
     # Calculate cutoff timestamp for filtering posts
     cutoff = (datetime.now(timezone.utc) - timedelta(days=DAYS_BACK)).timestamp()
-    
+
     # Initialize sentiment analysis pipeline
     sentiment_pipeline = pipeline(
         "sentiment-analysis",
@@ -635,7 +638,7 @@ def main() -> None:
         reasoning=None,
         num_predict=256
     )
-    
+
     # Initialize LLM for classification (shared model, separate chains)
     classification_llm = ChatOllama(
         model="deepseek-r1:8b",
@@ -643,7 +646,7 @@ def main() -> None:
         reasoning=True,
         num_predict=1024
     )
-    
+
     # Two separate chains for issue category and platform
     issue_chain = ISSUE_CATEGORY_PROMPT | classification_llm.with_structured_output(IssueCategoryResult)
     platform_chain = PLATFORM_PROMPT | classification_llm.with_structured_output(PlatformResult)
@@ -719,66 +722,6 @@ def main() -> None:
 
     print(f"Fetched {len(all_posts)} posts")
 
-    print("=== Fetching comments ===")
-
-    for i, post in enumerate(all_posts, 1):
-        print(f"\nPost {i}/{len(all_posts)}: {post.get('title')}")
-
-        comments = fetch_top_comments(post["permalink"])
-        post["comments"] = comments
-        comment_bodies = []
-        flatten_comment_bodies(comments, comment_bodies, limit=MAX_COMMENTS_PER_POST)
-        comments_text = "\n".join(comment_bodies)
-        try:
-            post["post_summary"] = summarize_post(
-                llm,
-                prompt,
-                post.get("title", ""),
-                post.get("selftext", ""),
-                comments_text,
-            )
-        except Exception as exc:
-            print(f"Summary error: {exc}")
-            post["post_summary"] = ""
-        
-        # Score title and selftext
-        post_scores = []
-        if post.get("title"):
-            post_scores.append(score_text(sentiment_pipeline, post["title"]))
-        if post.get("selftext"):
-            post_scores.append(score_text(sentiment_pipeline, post["selftext"]))
-        
-        # Score comments (weighted at 0.3)
-        comment_scores = [score_text(sentiment_pipeline, c) for c in comment_bodies]
-        
-        # Calculate final score with weighted comment average
-        if post_scores or comment_scores:
-            final_score = np.mean([
-                *post_scores,
-                np.mean(comment_scores) * 0.3 if comment_scores else 0.0
-            ])
-            final_score = round(float(final_score), 4)
-            final_score = np.clip(final_score, -0.8, 0.8)
-            post["sentiment_score_transformer"] = float(final_score)
-            print(f"Final Score: {final_score}")
-        else:
-            post["sentiment_score_transformer"] = 0.0
-        post["sentiment_bucket_transformer"] = get_sentiment_bucket(post["sentiment_score_transformer"])
-        
-        # Extract device and issue type categories using two-tier classification
-        categories = extract_categories(
-            issue_chain,
-            platform_chain,
-            post.get("title", ""),
-            post.get("selftext", ""),
-            comments_text,
-            post.get("link_flair_text", "")
-        )
-        post["device"] = categories["device"]
-        post["issue_type"] = categories["issue_type"]
-
-    print("=== Writing CSV ===")
-
     fields = [
         "id", "title", "selftext", "author", "ups", "downs", "score",
         "num_comments", "created_utc", "upvote_ratio", "link_flair_text",
@@ -791,32 +734,92 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
 
-        for p in all_posts:
+        print("=== Fetching comments ===")
+
+        for i, post in enumerate(all_posts, 1):
+            print(f"\nPost {i}/{len(all_posts)}: {post.get('title')}")
+
+            try:
+                comments = fetch_top_comments(post["permalink"])
+            except Exception as exc:
+                print(f"Skipping post, could not fetch comments: {exc}")
+                continue
+            post["comments"] = comments
+            comment_bodies = []
+            flatten_comment_bodies(comments, comment_bodies, limit=MAX_COMMENTS_PER_POST)
+            comments_text = "\n".join(comment_bodies)
+            try:
+                post["post_summary"] = summarize_post(
+                    llm,
+                    prompt,
+                    post.get("title", ""),
+                    post.get("selftext", ""),
+                    comments_text,
+                )
+            except Exception as exc:
+                print(f"Summary error: {exc}")
+                post["post_summary"] = ""
+
+            # Score title and selftext
+            post_scores = []
+            if post.get("title"):
+                post_scores.append(score_text(sentiment_pipeline, post["title"]))
+            if post.get("selftext"):
+                post_scores.append(score_text(sentiment_pipeline, post["selftext"]))
+
+            # Score comments (weighted at 0.3)
+            comment_scores = [score_text(sentiment_pipeline, c) for c in comment_bodies]
+
+            # Calculate final score with weighted comment average
+            if comment_scores:
+                post_scores.append(np.mean(comment_scores) * 0.3)
+            if post_scores:
+                final_score = round(float(np.mean(post_scores)), 4)
+                final_score = np.clip(final_score, -0.8, 0.8)
+                post["sentiment_score_transformer"] = float(final_score)
+                print(f"Final Score: {final_score}")
+            else:
+                post["sentiment_score_transformer"] = 0.0
+            post["sentiment_bucket_transformer"] = get_sentiment_bucket(post["sentiment_score_transformer"])
+
+            # Extract device and issue type categories using two-tier classification
+            categories = extract_categories(
+                issue_chain,
+                platform_chain,
+                post.get("title", ""),
+                post.get("selftext", ""),
+                comments_text,
+                post.get("link_flair_text", "")
+            )
+            post["device"] = categories["device"]
+            post["issue_type"] = categories["issue_type"]
+
             writer.writerow({
-                "id": p.get("id"),
-                "title": p.get("title"),
-                "selftext": p.get("selftext", ""), 
-                "author": p.get("author"),
-                "ups": p.get("ups"),
-                "downs": p.get("downs"),
-                "score": p.get("score"),
-                "num_comments": p.get("num_comments"),
+                "id": post.get("id"),
+                "title": post.get("title"),
+                "selftext": post.get("selftext", ""), 
+                "author": post.get("author"),
+                "ups": post.get("ups"),
+                "downs": post.get("downs"),
+                "score": post.get("score"),
+                "num_comments": post.get("num_comments"),
                 "created_utc": datetime.fromtimestamp(
-                    p.get("created_utc", 0), timezone.utc
+                    post.get("created_utc", 0), timezone.utc
                 ).isoformat(),
-                "upvote_ratio": p.get("upvote_ratio"),
-                "link_flair_text": p.get("link_flair_text"),
-                "is_self": p.get("is_self"),
-                "is_video": p.get("is_video"),
-                "url": p.get("url"),
-                "permalink": "https://reddit.com" + p.get("permalink", ""),
-                "sentiment_score_transformer": p.get("sentiment_score_transformer"),
-                "sentiment_bucket_transformer": p.get("sentiment_bucket_transformer"),
-                "device": p.get("device", ""),
-                "issue_type": p.get("issue_type", ""),
-                "post_summary": p.get("post_summary", ""),
-                "comments": json.dumps(p.get("comments", []))
+                "upvote_ratio": post.get("upvote_ratio"),
+                "link_flair_text": post.get("link_flair_text"),
+                "is_self": post.get("is_self"),
+                "is_video": post.get("is_video"),
+                "url": post.get("url"),
+                "permalink": "https://reddit.com" + post.get("permalink", ""),
+                "sentiment_score_transformer": post.get("sentiment_score_transformer"),
+                "sentiment_bucket_transformer": post.get("sentiment_bucket_transformer"),
+                "device": post.get("device", ""),
+                "issue_type": post.get("issue_type", ""),
+                "post_summary": post.get("post_summary", ""),
+                "comments": json.dumps(post.get("comments", []))
             })
+            f.flush()
 
     print(f"\nDONE -> {OUTPUT_FILE}")
 

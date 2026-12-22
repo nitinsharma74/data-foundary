@@ -2,6 +2,10 @@ resources:
   jobs:
     hourly_weather_report:
       name: hourly-weather-report
+
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
       
       schedule:
         quartz_cron_expression: "0 0 * * * ?"
@@ -11,6 +15,14 @@ resources:
       tasks:
         - task_key: run_hourly_weather
           environment_key: "weather_env"
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          # The refresh task below still runs after a failure, which hides it from the job-level alert.
+          email_notifications:
+            on_failure:
+              - ${workspace.current_user.userName}
+          notification_settings:
+            alert_on_last_attempt: true
           spark_python_task:
             # Note: Ensure this path matches where your file is uploaded
             python_file: ${workspace.file_path}/src/weather_hourly_ingestor.py
@@ -20,6 +32,8 @@ resources:
         - task_key: refresh_weather_dashboard
           depends_on:
             - task_key: run_hourly_weather
+          # A run with one failed station still saved the other rows; show them.
+          run_if: ALL_DONE
           dashboard_task:
             dashboard_id: ${resources.dashboards.weather_dashboard.id}
 

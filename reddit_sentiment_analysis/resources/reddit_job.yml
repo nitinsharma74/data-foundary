@@ -3,10 +3,9 @@ resources:
     reddit_sentiment_analysis_daily:
       name: reddit-sentiment-analysis-daily
 
-      schedule:
-        quartz_cron_expression: "0 0 9 * * ?"
-        timezone_id: "America/Mexico_City"
-        pause_status: "PAUSED"
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
 
       tasks:
         - task_key: run_reddit_sentiment_analysis

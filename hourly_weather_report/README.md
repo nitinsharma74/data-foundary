@@ -12,9 +12,9 @@ An end-to-end data engineering project that ingests hourly NOAA weather observat
 ## Architecture
 
 1. Fetch latest observations from NOAA for each configured station.
-2. Normalize the response into a single-row schema.
-3. Write into a Delta table in Databricks.
-4. Refresh the dashboard after each run.
+2. Normalize the response into a single-row schema. A station with no timestamp is skipped, and a station that fails is logged without stopping the others.
+3. Write into a Delta table in Databricks, then fail the run if any station failed.
+4. Refresh the dashboard after each run, even a failed one.
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
     table --> refresh["task refresh_weather_dashboard<br/>Hourly Weather Report dashboard"]
 ```
 
-The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs every hour on the hour (`0 0 * * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/weather_hourly_ingestor.py` with `--table-name ${var.catalog}.${var.schema}.hourly_weather_report`. The dashboard refresh task runs after it.
+The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs every hour on the hour (`0 0 * * * ?`, America/Mexico_City). Its first task is a serverless `spark_python_task` that calls `src/weather_hourly_ingestor.py` with `--table-name ${var.catalog}.${var.schema}.hourly_weather_report`. The ETL task is retried up to 2 times, 60 seconds apart. The dashboard refresh task runs after it even if it failed (`run_if: ALL_DONE`). Failure emails go to the deploying user.
 
 ### Writes
 
@@ -82,6 +82,8 @@ databricks bundle validate
 databricks bundle deploy --target dev
 databricks bundle deploy --target prod
 ```
+
+Deploy `prod` from one account only: another account gets its own copy of the job.
 
 ### Targets
 

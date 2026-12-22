@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   validate:
     if: ${{ github.event_name == 'pull_request' }}
@@ -17,10 +21,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up Databricks CLI
-      uses: databricks/setup-cli@main
-
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v3
+      uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764 # v1.32.0
 
     - name: Validate bundle
       env:
@@ -50,10 +51,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Databricks CLI
-        uses: databricks/setup-cli@main
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v3
+        uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764 # v1.32.0
 
       - name: Deploy Asset Bundle
         env:
@@ -72,3 +70,4 @@ jobs:
         run: |
           databricks bundle validate --target ${{ secrets.BUNDLE_TARGET }}
           databricks bundle deploy --target ${{ secrets.BUNDLE_TARGET }} --auto-approve
+          databricks bundle run reddit_sentiment_analysis_daily --target ${{ secrets.BUNDLE_TARGET }}
