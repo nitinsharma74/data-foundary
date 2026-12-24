@@ -1,10 +1,21 @@
+# /// script
+# requires-python = ">=3.10,<3.13"
+# dependencies = [
+#     "langchain-core",
+#     "langchain-ollama",
+#     "pydantic",
+#     "requests",
+#     "torch",
+#     "transformers",
+# ]
+# ///
 import csv
 import json
 import time
 from enum import Enum
+from statistics import fmean
 from typing import Any
 
-import numpy as np
 import requests
 from pydantic import BaseModel, Field
 from datetime import datetime, timedelta, timezone
@@ -145,14 +156,10 @@ def fetch_more_children(
         "limit_children": "false",
     }
     
-    try:
-        resp = reddit_get(url, params=params)
-        data = resp.json()
-        things = data.get("json", {}).get("data", {}).get("things", [])
-        return parse_comments_with_more(things)
-    except Exception as e:
-        print(f"Error fetching more children: {e}")
-        return [], []
+    # Errors propagate so that main() skips the post instead of scoring partial comments.
+    data = reddit_get(url, params=params).json()
+    things = data.get("json", {}).get("data", {}).get("things", [])
+    return parse_comments_with_more(things)
 
 
 def fetch_top_comments(
@@ -317,6 +324,15 @@ def parse_comments_with_more(
             more_objects.append(child)
 
     return results, more_objects
+
+
+def combine_scores(post_scores: list[float], comment_scores: list[float]) -> float:
+    """Weight title/selftext at 70% and comments at 30%; if one side is empty, the other counts fully."""
+    if post_scores and comment_scores:
+        score = 0.7 * fmean(post_scores) + 0.3 * fmean(comment_scores)
+    else:
+        score = fmean(post_scores or comment_scores or [0.0])
+    return max(-0.8, min(0.8, round(score, 4)))
 
 
 def get_sentiment_bucket(score: float) -> str:
@@ -767,19 +783,10 @@ def main() -> None:
             if post.get("selftext"):
                 post_scores.append(score_text(sentiment_pipeline, post["selftext"]))
 
-            # Score comments (weighted at 0.3)
             comment_scores = [score_text(sentiment_pipeline, c) for c in comment_bodies]
 
-            # Calculate final score with weighted comment average
-            if comment_scores:
-                post_scores.append(np.mean(comment_scores) * 0.3)
-            if post_scores:
-                final_score = round(float(np.mean(post_scores)), 4)
-                final_score = np.clip(final_score, -0.8, 0.8)
-                post["sentiment_score_transformer"] = float(final_score)
-                print(f"Final Score: {final_score}")
-            else:
-                post["sentiment_score_transformer"] = 0.0
+            post["sentiment_score_transformer"] = combine_scores(post_scores, comment_scores)
+            print(f"Final Score: {post['sentiment_score_transformer']}")
             post["sentiment_bucket_transformer"] = get_sentiment_bucket(post["sentiment_score_transformer"])
 
             # Extract device and issue type categories using two-tier classification

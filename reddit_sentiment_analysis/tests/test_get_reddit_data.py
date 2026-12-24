@@ -105,6 +105,19 @@ def test_load_fixture_empty_selftext_is_null(spark_session: SparkSession):
     assert raw_df.filter(F.col("id") == "1s1os38").first().selftext is None
 
 
+def test_load_fixture_matches_columns_by_name(
+    spark_session: SparkSession, fixture_pandas, tmp_path, monkeypatch
+):
+    path = tmp_path / "reordered.csv"
+    fixture_pandas[fixture_pandas.columns[::-1]].to_csv(path, index=False)
+    monkeypatch.setattr(get_reddit_data, "_fixture_path", lambda: path)
+
+    row = _load_fixture_dataframe(spark_session).first()
+
+    assert row.device == fixture_pandas.loc[0, "device"]
+    assert row.issue_type == fixture_pandas.loc[0, "issue_type"]
+
+
 def test_fixture_path_requires_exactly_one_match(tmp_path, monkeypatch):
     monkeypatch.setattr(get_reddit_data, "__file__", str(tmp_path / "src" / "job.py"))
     fixtures = tmp_path / "fixtures"

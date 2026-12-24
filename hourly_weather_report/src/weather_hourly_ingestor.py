@@ -16,14 +16,14 @@ from pyspark.sql.types import (
 
 try:
     from src.constants.weather_constants import (
-        HOURLY_WEATHER_BASE_URL,
+        HOURLY_WEATHER_URL,
         WEATHER_STATION_IDS,
         WEATHER_TABLE_NAME,
         REQUEST_TIMEOUT_SECONDS,
     )
 except ModuleNotFoundError:
     from constants.weather_constants import (
-        HOURLY_WEATHER_BASE_URL,
+        HOURLY_WEATHER_URL,
         WEATHER_STATION_IDS,
         WEATHER_TABLE_NAME,
         REQUEST_TIMEOUT_SECONDS,
@@ -49,14 +49,12 @@ class WeatherHourlyIngestor:
     def __init__(
         self,
         station_ids: list[str] = WEATHER_STATION_IDS,
-        base_url: str = HOURLY_WEATHER_BASE_URL,
         table_name: str = WEATHER_TABLE_NAME,
     ) -> None:
         # The name is interpolated into SQL. fullmatch rejects a trailing newline.
         if not TABLE_NAME_PATTERN.fullmatch(table_name):
             raise ValueError(f"Invalid table name {table_name!r}")
         self.station_ids = station_ids
-        self.base_url = base_url
         self.table_name = table_name
         self.spark = SparkSession.builder.getOrCreate()
         self.schema = StructType(
@@ -95,44 +93,55 @@ class WeatherHourlyIngestor:
             return None, None
         return metric.get("value"), metric.get("unitCode")
 
+    def _parse_observation(self, station_id: str, properties: dict) -> dict:
+        timestamp = self._parse_timestamp(properties.get("timestamp"))
+        metrics = {}
+        for source_key, prefix in self.METRIC_FIELDS.items():
+            value, unit = self._extract_value(properties.get(source_key))
+            metrics[f"{prefix}_value"] = value
+            metrics[f"{prefix}_unit"] = unit
+        return {
+            "station_id": properties.get("stationId") or station_id,
+            "station_name": properties.get("stationName"),
+            "observation_timestamp": timestamp,
+            "observation_date": timestamp.date().isoformat() if timestamp else None,
+            "observation_time": timestamp.time().strftime("%H:%M:%S") if timestamp else None,
+            "text_description": properties.get("textDescription"),
+            "ingested_at": datetime.now(timezone.utc),
+            **metrics,
+        }
+
     def fetch_hourly_weather(self) -> pd.DataFrame:
         rows = []
         self.failed_station_ids = []
         for station_id in self.station_ids:
-            url = self.base_url.format(station_id=station_id)
+            url = HOURLY_WEATHER_URL.format(station_id=station_id)
             logger.info("Fetching weather for station_id=%s url=%s", station_id, url)
             try:
                 resp = requests.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
                 resp.raise_for_status()
-                properties = resp.json().get("properties") or {}
-                timestamp = self._parse_timestamp(properties.get("timestamp"))
+                features = resp.json().get("features") or []
             except (requests.RequestException, ValueError):
                 logger.exception("Fetch failed for station_id=%s", station_id)
                 self.failed_station_ids.append(station_id)
                 continue
-            # The timestamp is a merge key, so a made-up one adds a new row on every run.
-            if timestamp is None:
-                logger.warning("No timestamp for station_id=%s, skipping", station_id)
-                continue
-            now_utc = datetime.now(timezone.utc)
-            metrics = {}
-            for source_key, prefix in self.METRIC_FIELDS.items():
-                value, unit = self._extract_value(properties.get(source_key))
-                metrics[f"{prefix}_value"] = value
-                metrics[f"{prefix}_unit"] = unit
-
-            rows.append(
-                {
-                    "station_id": properties.get("stationId") or station_id,
-                    "station_name": properties.get("stationName"),
-                    "observation_timestamp": timestamp,
-                    "observation_date": timestamp.date().isoformat(),
-                    "observation_time": timestamp.time().strftime("%H:%M:%S"),
-                    "text_description": properties.get("textDescription"),
-                    "ingested_at": now_utc,
-                    **metrics,
-                }
-            )
+            station_rows = []
+            malformed = False
+            for feature in features:
+                try:
+                    row = self._parse_observation(station_id, feature.get("properties") or {})
+                except (TypeError, ValueError):
+                    logger.exception("Skipping malformed observation for station_id=%s", station_id)
+                    malformed = True
+                    continue
+                # The timestamp is a merge key, so a made-up one adds a new row on every run.
+                if row["observation_timestamp"]:
+                    station_rows.append(row)
+            if not station_rows:
+                logger.warning("No usable observations for station_id=%s", station_id)
+                if malformed:
+                    self.failed_station_ids.append(station_id)
+            rows.extend(station_rows)
 
         return pd.DataFrame(rows)
 

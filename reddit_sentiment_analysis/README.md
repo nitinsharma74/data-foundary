@@ -91,8 +91,10 @@ flowchart LR
 ```
 
 - `fetch_reddit_data.py` writes `reddit_crunchyroll_<DAYS_BACK>days.csv`. `DAYS_BACK` is a constant in the script.
+- Its dependencies are declared in a PEP 723 header, so run it with `cd scripts && uv run fetch_reddit_data.py`. Ollama must be running with both models.
+- The sentiment score weights the title and body at 70% and the comments at 30%. A post is skipped if any of its comment requests fails.
 - `fix_csv.py` takes the CSV path as an argument (`fix_csv.py FILE.csv`). Without flags it only reports problems. `--fix` writes the corrections and `--stats` prints flair statistics.
-- Copy the result into `fixtures/`, replacing the old file: only one matching file is allowed. Its columns must match `SCHEMA` in `src/get_reddit_data.py`.
+- Copy the result into `fixtures/`, replacing the old file: only one matching file is allowed. Its columns are matched to `SCHEMA` in `src/get_reddit_data.py` by name: order doesn't matter, extra columns are ignored, and a missing one is an error.
 
 ## Project structure
 

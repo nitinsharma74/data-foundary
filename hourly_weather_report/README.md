@@ -11,15 +11,15 @@ An end-to-end data engineering project that ingests hourly NOAA weather observat
 
 ## Architecture
 
-1. Fetch latest observations from NOAA for each configured station.
-2. Normalize the response into a single-row schema. A station with no timestamp is skipped, and a station that fails is logged without stopping the others.
+1. Fetch the last 50 observations (about 10-12 hours of readings) from NOAA for each configured station, one request per station, so a later run backfills any that were missed.
+2. Normalize the response into one row per observation. A malformed observation or one without a timestamp is skipped on its own. A station fails on a request or JSON error, or if it has malformed observations and no usable ones; it is logged without stopping the others.
 3. Write into a Delta table in Databricks, then fail the run if any station failed.
 4. Refresh the dashboard after each run, even a failed one.
 
 ```mermaid
 flowchart LR
     stations["weather_constants.py<br/>WEATHER_STATION_IDS<br/>KJFK, KSFO, KDFW"] --> ingest
-    api["api.weather.gov<br/>/stations/{station_id}/observations/latest"] -->|"one GET per station"| ingest
+    api["api.weather.gov<br/>/stations/{station_id}/observations?limit=50"] -->|"one GET per station"| ingest
     ingest["task run_hourly_weather<br/>src/weather_hourly_ingestor.py"] --> exists{"table exists?"}
     exists -->|"no"| create["create table<br/>(overwrite)"]
     exists -->|"yes"| upsert["MERGE on<br/>(station_id, observation_timestamp)"]
@@ -32,7 +32,7 @@ The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs e
 
 ### Writes
 
-- The table is created on the first run. After that, each run is a single `MERGE WITH SCHEMA EVOLUTION` on `station_id` and `observation_timestamp`: matching rows are updated, new rows are inserted, and new columns are added to the table.
+- The table is created on the first run. After that, each run is a single `MERGE WITH SCHEMA EVOLUTION` on `station_id` and `observation_timestamp`: matching rows are updated (including `ingested_at`, refreshed each time runs overlap), new rows are inserted, and new columns are added to the table.
 - Source rows are deduplicated on those two keys first (the last one wins), because `MERGE` fails if several source rows match one target row.
 - The table name is interpolated into SQL, so the ingestor rejects anything other than one to three dot-separated identifiers (`table`, `schema.table` or `catalog.schema.table`).
 
@@ -68,7 +68,7 @@ python -m pip install -r requirements.txt
 python -m pytest
 ```
 
-The tests do not need Spark. They register `MagicMock` stubs for `pyspark` in `sys.modules` (with `setdefault`, so the stubs only apply when pyspark is not installed, as in CI), and a `_patch_spark` helper patches the module-level `SparkSession` name. Patch that name rather than attributes of the shared mock: pytest 9.2+ undoes `monkeypatch.setattr` on a mock child with `delattr`, which removes the attribute permanently and breaks later tests.
+The tests do not need Spark. They register `MagicMock` stubs for `pyspark` in `sys.modules` (with `setdefault`, so the stubs apply whenever `pyspark` has not already been imported), and a `_patch_spark` helper patches the module-level `SparkSession` name. Patch that name rather than attributes of the shared mock: pytest 9.2+ undoes `monkeypatch.setattr` on a mock child with `delattr`, which removes the attribute permanently and breaks later tests.
 
 ## Deploy to Databricks
 
@@ -102,15 +102,15 @@ The dashboard query names the table without a catalog or schema. `resources/weat
 ## Configuration
 
 - Add stations in `src/constants/weather_constants.py` via `WEATHER_STATION_IDS`.
-- On Databricks, the table name comes from the `--table-name` parameter in `resources/weather_job.yml`. `WEATHER_TABLE_NAME` is only the default used when `--table-name` is not passed. It can be set through the `WEATHER_TABLE_NAME` environment variable, or built from `WEATHER_TABLE_CATALOG`, `WEATHER_TABLE_SCHEMA` and `BUNDLE_TARGET` (default: `workspace.dev.hourly_weather_report`; if `WEATHER_TABLE_SCHEMA` is unset, the schema is taken from `BUNDLE_TARGET`).
+- On Databricks, the table name comes from the `--table-name` parameter in `resources/weather_job.yml`. `WEATHER_TABLE_NAME` in `weather_constants.py` (`workspace.dev.hourly_weather_report`) is only the default used when `--table-name` is not passed.
 - Adjust schedule in `resources/weather_job.yml`. If you rename the table, also update the query in `resources/weather_dashboard.lvdash.json`. Keep the query free of a catalog or schema, or the dashboard stops following the target.
 
 ## Results
 
-The pipeline produces a Delta table with station metadata, observation timestamps, and weather metrics, which powers the dashboard for quick hourly insights.
+The pipeline produces a Delta table with station metadata, observation timestamps, and weather metrics, which powers the dashboard for quick hourly insights. The temperature chart shows the hourly average.
 
 ## Next ideas
 
 - Add more stations or regions
-- Backfill historical observations
+- Backfill observations older than the last 50 per station
 - Add data quality checks

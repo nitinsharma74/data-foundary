@@ -6,20 +6,20 @@ A collection of small, end-to-end data engineering projects built on **Databrick
 
 | Project | Source | Schedule | Output |
 |---|---|---|---|
-| [`hourly_weather_report`](hourly_weather_report/README.md) | NOAA API (`api.weather.gov`): latest observations for KJFK, KSFO and KDFW | Hourly, on the hour (America/Mexico_City) | `workspace.<target>.hourly_weather_report` Delta table and the *Hourly Weather Report* dashboard |
+| [`hourly_weather_report`](hourly_weather_report/README.md) | NOAA API (`api.weather.gov`): recent observations for KJFK, KSFO and KDFW | Hourly, on the hour (America/Mexico_City) | `workspace.<target>.hourly_weather_report` Delta table and the *Hourly Weather Report* dashboard |
 | [`reddit_sentiment_analysis`](reddit_sentiment_analysis/README.md) | r/Crunchyroll posts and comments, already scored for sentiment and classified, from a fixture CSV | No schedule: runs after each CI deploy, or by hand | `workspace.<target>.reddit_data` and `workspace.<target>.reddit_data_comments` Delta tables and the *Reddit Sentiment Analysis* dashboard |
 
 ### hourly_weather_report
-Fetches the latest NOAA observation for each configured station, flattens it into one row per station, and writes it to Delta. Reruns are idempotent: a single `MERGE` on station and observation timestamp updates matching rows and inserts new ones, so no duplicates build up. A station that fails is logged, the other rows are written, and then the run fails; a station with no timestamp is skipped. To add a station, add it to `WEATHER_STATION_IDS` in `src/constants/weather_constants.py`.
+Fetches the last 50 NOAA observations (about 10-12 hours of readings) for each configured station, flattens them into one row per observation, and writes them to Delta, so a later run backfills any that an earlier run missed. Reruns are idempotent: a single `MERGE` on station and observation timestamp updates matching rows (including `ingested_at`) and inserts new ones, so no duplicates build up. A malformed observation or one without a timestamp is skipped on its own. A station fails on a request or JSON error, or if it has malformed observations and no usable ones: it is logged, the other rows are written, and then the run fails. To add a station, add it to `WEATHER_STATION_IDS` in `src/constants/weather_constants.py`.
 
 ### reddit_sentiment_analysis
 Loads Reddit post data with Spark and normalizes it: types, booleans, timestamps, HTML entities and nulls. Each post carries its comments as nested JSON, and the pipeline flattens these into a separate table that keeps the parent/child links. Both tables are upserted with `MERGE INTO`, so reruns update existing rows and add new ones.
 
 The input CSV is produced offline by the helper scripts in [`scripts/`](scripts/):
-- `fetch_reddit_data.py` scrapes the subreddit and scores sentiment with a HuggingFace transformer (`spacesedan/reddit-sentiment-analysis-longformer`). It also uses local Ollama models to summarize each post (`llama3.2:1b`) and to classify its `device` and `issue_type` (`deepseek-r1:8b`). The output is `reddit_crunchyroll_<DAYS_BACK>days.csv`.
+- `fetch_reddit_data.py` scrapes the subreddit and scores sentiment with a HuggingFace transformer (`spacesedan/reddit-sentiment-analysis-longformer`). It also uses local Ollama models to summarize each post (`llama3.2:1b`) and to classify its `device` and `issue_type` (`deepseek-r1:8b`). The sentiment score weights the title and body at 70% and the comments at 30%, and a post is skipped if any of its comment requests fails. The output is `reddit_crunchyroll_<DAYS_BACK>days.csv`. The script declares its dependencies in a PEP 723 header, so run it with `cd scripts && uv run fetch_reddit_data.py`, with Ollama running and both models available.
 - `fix_csv.py FILE.csv` checks those classifications against each post's Reddit flair and corrects them (`--fix`, `--stats`). Its `FLAIR_TO_ISSUE_TYPE` is the single flair mapping; the scraper imports it.
 
-Copy the finished CSV into `reddit_sentiment_analysis/fixtures/`, which must hold exactly one file matching `reddit_crunchyroll_<N>days.csv` (replace the old file rather than adding a second). Its columns must match `SCHEMA` in `src/get_reddit_data.py`.
+Copy the finished CSV into `reddit_sentiment_analysis/fixtures/`, which must hold exactly one file matching `reddit_crunchyroll_<N>days.csv` (replace the old file rather than adding a second). Its columns are matched to `SCHEMA` in `src/get_reddit_data.py` by name: order doesn't matter, extra columns are ignored, and a missing one is an error.
 
 The scripts have an offline test, run by hand (not in CI):
 

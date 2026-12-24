@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 
-for name in ("numpy", "transformers", "langchain_ollama", "langchain_core", "langchain_core.prompts"):
+for name in ("transformers", "langchain_ollama", "langchain_core", "langchain_core.prompts"):
     sys.modules.setdefault(name, MagicMock())
 sys.modules.setdefault("pydantic", MagicMock(BaseModel=object))
 
@@ -45,6 +45,21 @@ def test_more_children_are_attached_to_their_parents(monkeypatch):
 
     assert _shape(comments) == {"top": {"child": {"grandchild": {}}}, "orphan": {}, "root": {}}
     assert "parent_id" not in str(comments)
+
+
+def test_failed_comment_batch_is_not_hidden(monkeypatch):
+    monkeypatch.setattr(scraper, "reddit_get", MagicMock(side_effect=requests.HTTPError("403")))
+
+    with pytest.raises(requests.HTTPError):
+        scraper.fetch_more_children("t3_post", ["x"])
+
+
+@pytest.mark.parametrize(
+    "post, comments, expected",
+    [([0.6, 0.6], [0.0], 0.42), ([0.6, 0.2], [], 0.4), ([], [0.5], 0.5), ([], [], 0.0), ([1.0], [1.0], 0.8)],
+)
+def test_combine_scores(post, comments, expected):
+    assert scraper.combine_scores(post, comments) == expected
 
 
 @pytest.mark.parametrize("status, attempts", [(403, 1), (429, 5)])

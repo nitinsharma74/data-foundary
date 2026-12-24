@@ -22,6 +22,3 @@ packages = ["src"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "pyproject.toml", "README.md"]
-
-[tool.black]
-line-length = 125

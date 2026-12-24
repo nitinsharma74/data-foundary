@@ -4,7 +4,7 @@
       "name": "hourly_weather_dataset",
       "displayName": "Hourly Weather Dataset",
       "queryLines": [
-        "select station_id, station_name, observation_timestamp, text_description, temperature_value, temperature_unit, wind_speed_value, wind_speed_unit, wind_direction_value, wind_direction_unit, visibility_value, visibility_unit, max_temperature_last_24_hours_value, min_temperature_last_24_hours_value ",
+        "select station_name, observation_timestamp, text_description, temperature_value ",
         "from hourly_weather_report ",
         "where observation_timestamp >= current_timestamp() - INTERVAL 30 days"
       ]
@@ -41,9 +41,9 @@
                       "name": "hourly(observation_timestamp)",
                       "expression": "DATE_TRUNC(\"HOUR\", `observation_timestamp`)"
                     },
-                    { "name": "temperature_value", "expression": "`temperature_value`" }
+                    { "name": "avg(temperature_value)", "expression": "AVG(`temperature_value`)" }
                   ],
-                  "disaggregated": true
+                  "disaggregated": false
                 }
               }
             ],
@@ -57,7 +57,7 @@
                   "scale": { "type": "temporal" }
                 },
                 "y": {
-                  "fieldName": "temperature_value",
+                  "fieldName": "avg(temperature_value)",
                   "displayName": "Temperature",
                   "scale": { "type": "quantitative" }
                 },
@@ -92,7 +92,7 @@
                     },
                     { "name": "text_description", "expression": "`text_description`" }
                   ],
-                  "disaggregated": true
+                  "disaggregated": false
                 }
               }
             ],

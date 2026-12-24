@@ -124,7 +124,8 @@ def _load_fixture_dataframe(spark: SparkSession) -> DataFrame:
     pandas_df["created_utc"] = pd.to_datetime(
         pandas_df["created_utc"], errors="coerce", utc=True
     ).dt.tz_convert(None)
-    return spark.createDataFrame(pandas_df, schema=SCHEMA)
+    # createDataFrame matches columns to the schema by position, so order them by name first.
+    return spark.createDataFrame(pandas_df[SCHEMA.fieldNames()], schema=SCHEMA)
 
 
 def _unescape_html(col: F.Column) -> F.Column:
@@ -350,9 +351,7 @@ def _merge_or_create_table(
             WHEN NOT MATCHED THEN INSERT *
         """
         try:
-            spark.sql(merge_sql)
-            # Get row count after merge from source view (already materialized)
-            row_count = spark.table(temp_view_name).count()
+            row_count = spark.sql(merge_sql).first()["num_affected_rows"]
             logger.info(f"Merge completed for table {table_name} with {row_count} source rows")
         finally:
             # Clean up temp view
@@ -362,29 +361,10 @@ def _merge_or_create_table(
     return row_count
 
 
-def _write_comments_table(spark: SparkSession, comments_df: DataFrame, table_name: str) -> int:
-    """Write comments DataFrame to Delta table using upsert.
-
-    Creates the table if it doesn't exist, or merges data into the existing table.
-    Rows with matching comment_id are updated, new rows are inserted,
-    and existing rows not in the source are retained.
-
-    Args:
-        spark: Active SparkSession.
-        comments_df: DataFrame containing cleaned comments.
-        table_name: Name of the target Delta table.
-
-    Returns:
-        Number of rows processed.
-    """
-    logger.info(f"Processing comments for table={table_name}")
-    return _merge_or_create_table(spark, comments_df, table_name, "comment_id")
-
-
 def _clean_reddit_dataframe(df: DataFrame) -> DataFrame:
     """Clean and normalize the raw Reddit posts DataFrame.
 
-    Applies HTML unescaping, type casting, null handling, and deduplication.
+    Applies HTML unescaping, trimming, and deduplication. Column types already match SCHEMA.
 
     Args:
         df: Raw DataFrame from fixture file.
@@ -393,47 +373,28 @@ def _clean_reddit_dataframe(df: DataFrame) -> DataFrame:
         Cleaned DataFrame matching SCHEMA.
     """
 
-    def _trim_or_null(col_name: str) -> F.Column:
-        return F.when(F.col(col_name).isNotNull(), F.trim(F.col(col_name))).otherwise(
-            None
-        )
-
     cleaned = df.select(
         F.col("id"),
         _unescape_html(F.col("title")).alias("title"),
         _unescape_html(F.col("selftext")).alias("selftext"),
-        _trim_or_null("author").alias("author"),
-        F.col("ups").cast("long").alias("ups"),
-        F.col("downs").cast("long").alias("downs"),
-        F.col("score").cast("long").alias("score"),
-        F.col("num_comments").cast("long").alias("num_comments"),
-        F.to_timestamp(F.col("created_utc")).alias("created_utc"),
-        F.col("upvote_ratio").cast("double").alias("upvote_ratio"),
-        _trim_or_null("link_flair_text").alias("link_flair_text"),
-        F.when(
-            F.col("is_self").isNull(),
-            None,
-        )
-        .otherwise(
-            F.lower(F.trim(F.col("is_self").cast("string"))) == F.lit("true")
-        )
-        .alias("is_self"),
-        F.when(
-            F.col("is_video").isNull(),
-            None,
-        )
-        .otherwise(
-            F.lower(F.trim(F.col("is_video").cast("string"))) == F.lit("true")
-        )
-        .alias("is_video"),
-        _trim_or_null("url").alias("url"),
-        _trim_or_null("permalink").alias("permalink"),
-        F.col("sentiment_score_transformer").cast("double").alias("sentiment_score_transformer"),
-        _trim_or_null("sentiment_bucket_transformer").alias("sentiment_bucket_transformer"),
-        _trim_or_null("device").alias("device"),
-        _trim_or_null("issue_type").alias("issue_type"),
-        _trim_or_null("post_summary").alias("post_summary"),
-        F.col("comments").alias("comments"),
+        F.trim(F.col("author")).alias("author"),
+        F.col("ups"),
+        F.col("downs"),
+        F.col("score"),
+        F.col("num_comments"),
+        F.col("created_utc"),
+        F.col("upvote_ratio"),
+        F.trim(F.col("link_flair_text")).alias("link_flair_text"),
+        F.col("is_self"),
+        F.col("is_video"),
+        F.trim(F.col("url")).alias("url"),
+        F.trim(F.col("permalink")).alias("permalink"),
+        F.col("sentiment_score_transformer"),
+        F.trim(F.col("sentiment_bucket_transformer")).alias("sentiment_bucket_transformer"),
+        F.trim(F.col("device")).alias("device"),
+        F.trim(F.col("issue_type")).alias("issue_type"),
+        F.trim(F.col("post_summary")).alias("post_summary"),
+        F.col("comments"),
     )
 
     cleaned = cleaned.filter(F.col("id").isNotNull())
@@ -469,7 +430,8 @@ def get_reddit_data(table_name: str) -> tuple[int, int]:
     post_count = _merge_or_create_table(spark, cleaned_df, table_name, "id")
 
     comments_df = _extract_comments_dataframe(spark, cleaned_df)
-    comment_count = _write_comments_table(spark, comments_df, comments_table_name)
+    logger.info(f"Processing comments for table={comments_table_name}")
+    comment_count = _merge_or_create_table(spark, comments_df, comments_table_name, "comment_id")
 
     return post_count, comment_count
 
