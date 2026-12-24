@@ -48,10 +48,14 @@ def _existing_table_app(monkeypatch):
     return app, spark
 
 
+def _payload(*observations):
+    return {"features": [{"properties": properties} for properties in observations]}
+
+
 def test_fetch_hourly_weather_parses_rows(monkeypatch):
     response = MagicMock()
-    response.json.return_value = {
-        "properties": {
+    response.json.return_value = _payload(
+        {
             "stationId": "KJFK",
             "stationName": "New York, Kennedy International Airport",
             "timestamp": "2026-01-01T00:30:00+00:00",
@@ -62,8 +66,9 @@ def test_fetch_hourly_weather_parses_rows(monkeypatch):
             "visibility": {"unitCode": "wmoUnit:m", "value": 16093.44},
             "maxTemperatureLast24Hours": {"unitCode": "wmoUnit:degC", "value": 3},
             "minTemperatureLast24Hours": {"unitCode": "wmoUnit:degC", "value": -9},
-        }
-    }
+        },
+        {"timestamp": "2025-12-31T23:30:00+00:00", "temperature": {"value": None}},
+    )
     response.raise_for_status.return_value = None
     monkeypatch.setattr(
         weather_hourly_ingestor.requests, "get", lambda *args, **kwargs: response
@@ -71,25 +76,33 @@ def test_fetch_hourly_weather_parses_rows(monkeypatch):
     _patch_spark(monkeypatch, MagicMock())
 
     app = weather_hourly_ingestor.WeatherHourlyIngestor(
-        station_ids=["KJFK", "KSFO", "KDFW"]
+        station_ids=["KJFK", "KSFO"]
     )
     df = app.fetch_hourly_weather()
 
     assert isinstance(df, pd.DataFrame)
-    assert df["station_id"].tolist() == ["KJFK", "KJFK", "KJFK"]
+    assert df["station_id"].tolist() == ["KJFK", "KJFK", "KJFK", "KSFO"]
     assert df.loc[0, "temperature_value"] == -1
+
+
+def test_schema_matches_fetched_columns(monkeypatch):
+    monkeypatch.setattr(weather_hourly_ingestor, "StructField", lambda name, *args: name)
+    monkeypatch.setattr(weather_hourly_ingestor, "StructType", list)
+    app = _app_with_responses(monkeypatch, {"KJFK": _GOOD})
+
+    assert set(app.schema) == set(app.fetch_hourly_weather().columns)
 
 
 def _app_with_responses(monkeypatch, responses):
     """App whose fetch of station N gets responses[N]: an exception or a properties value."""
 
     def fake_get(url, **kwargs):
-        station_id = url.split("/")[-3]
+        station_id = url.split("/")[-2]
         outcome = responses[station_id]
         if isinstance(outcome, Exception):
             raise outcome
         response = MagicMock()
-        response.json.return_value = {"properties": outcome}
+        response.json.return_value = _payload(outcome)
         return response
 
     monkeypatch.setattr(weather_hourly_ingestor.requests, "get", fake_get)
@@ -121,6 +134,18 @@ def test_run_skips_station_without_timestamp(monkeypatch, properties):
 
     written = app.write_table.call_args.args[0]
     assert written["station_id"].tolist() == ["KJFK"]
+
+
+@pytest.mark.parametrize("bad", [{}, {"timestamp": "bad"}, {"timestamp": 5}])
+def test_run_skips_only_the_bad_observation(monkeypatch, bad):
+    response = MagicMock()
+    response.json.return_value = _payload(_GOOD, bad, {"timestamp": "2026-01-01T01:30:00+00:00"})
+    app = _app_with_responses(monkeypatch, {"KJFK": _GOOD})
+    monkeypatch.setattr(weather_hourly_ingestor.requests, "get", lambda *args, **kwargs: response)
+
+    app.run()
+
+    assert len(app.write_table.call_args.args[0]) == 2
 
 
 def test_run_without_rows_does_not_write(monkeypatch):

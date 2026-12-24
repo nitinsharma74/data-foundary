@@ -15,9 +15,9 @@ Start with the diff: `git diff HEAD` and `git diff main...HEAD` on `*/src/`. If 
 
 1. **SQL built from strings.** Every `spark.sql(f"...")` that interpolates a table name or value is a finding unless the input is validated first.
    - The reference pattern is `_validate_table_name` with `TABLE_NAME_PATTERN` in `reddit_sentiment_analysis/src/get_reddit_data.py`.
-   - Known instance: `WeatherHourlyIngestor.write_table` in `hourly_weather_report/src/weather_hourly_ingestor.py` interpolates `self.table_name`, `station_id` and the timestamp into `DELETE` without validation.
+   - Weather validates the table name in the `WeatherHourlyIngestor` constructor.
 2. **Write semantics and idempotency.** Re-running a job must not duplicate rows.
-   - Weather does delete-then-append per `(station_id, observation_timestamp)`.
+   - Weather does a single `MERGE WITH SCHEMA EVOLUTION` on `(station_id, observation_timestamp)`.
    - Reddit does `MERGE INTO` on `id` and `comment_id`.
    - Flag per-row loops of `spark.sql` (N round trips) that should be a single `MERGE`.
    - Flag `mode("overwrite")` on an existing table.

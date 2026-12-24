@@ -5,9 +5,5 @@ __pycache__/
 *.egg-info
 .venv/
 .DS_Store
-scratch/**
-!scratch/README.md
-**/explorations/**
-**/!explorations/README.md
 .venv-test/
 .pytest_cache/

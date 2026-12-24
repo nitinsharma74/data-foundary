@@ -6,7 +6,3 @@ __pycache__/
 .venv/
 .vscode/
 .DS_Store
-scratch/**
-!scratch/README.md
-**/explorations/**
-**/!explorations/README.md
