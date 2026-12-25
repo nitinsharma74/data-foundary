@@ -1,0 +1,47 @@
+# Databricks Asset Bundle for the incident management app.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: incident_management_app
+  uuid: 183ba98f-7d94-484c-a780-6144701e29ba
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: The catalog to use
+  schema:
+    description: The schema to use
+  warehouse_id:
+    description: SQL warehouse the app queries
+    default: "7c12c19f5f977de5"
+  app_name:
+    description: App name, unique in the workspace, max 30 chars, lowercase/digits/hyphens
+    default: inc-${workspace.current_user.domain_friendly_name}
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
+    variables:
+      catalog: workspace
+      schema: dev
+  prod:
+    mode: production
+    workspace:
+      # Deploy prod from one account only: the app name is workspace-wide.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
+    variables:
+      catalog: workspace
+      schema: prod
+      app_name: incident-management
+    # Job only, not target-level: the bundle turns a target-level CAN_VIEW into CAN_USE on the app,
+    # which would let every workspace user change incident statuses.
+    resources:
+      jobs:
+        load_incidents:
+          permissions:
+            - group_name: users
+              level: CAN_VIEW

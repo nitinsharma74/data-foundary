@@ -53,3 +53,21 @@ jobs:
 
       - name: Run tests (local Spark + Delta)
         run: uv run --locked --no-default-groups --group test pytest
+
+  incident-app-pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: incident_management_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: incident_management_app/uv.lock
+
+      - name: Run tests
+        run: uv run --locked pytest

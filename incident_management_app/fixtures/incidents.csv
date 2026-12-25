@@ -1,0 +1,531 @@
+incident_id,title,description,service,platform,region,issue_type,severity,detected_at,affected_users,status
+INC-00001,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 5,021 users.",playback-api,Web,NA,playback_failure,SEV2,2026-09-24T06:12:01Z,5021,resolved
+INC-00002,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 56,424 users.",client-app,Android,NA,app_crash,SEV1,2026-09-24T07:05:15Z,56424,resolved
+INC-00003,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 373 users.,playback-api,iOS,EU,playback_failure,SEV4,2026-09-24T13:27:56Z,373,resolved
+INC-00004,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 120 users.,client-app,Android TV,NA,app_crash,SEV4,2026-09-24T17:05:44Z,120,resolved
+INC-00005,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 302 users.,playback-api,iOS,EU,playback_failure,SEV3,2026-09-24T20:49:57Z,302,resolved
+INC-00006,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 8,173 users.",playback-api,Web,NA,playback_failure,SEV2,2026-09-25T01:54:13Z,8173,resolved
+INC-00007,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 52 users.,cdn,Android,NA,buffering,SEV4,2026-09-25T09:01:44Z,52,resolved
+INC-00008,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 477 users.,cdn,iOS,NA,buffering,SEV3,2026-09-25T14:22:10Z,477,resolved
+INC-00009,Crash rate above threshold on iOS (NA),"Monitoring on client-app flagged app crash for about 33,188 users.",client-app,iOS,NA,app_crash,SEV2,2026-09-25T16:24:48Z,33188,resolved
+INC-00010,Videos fail to start on iOS (LATAM),"Monitoring on playback-api flagged playback failure for about 13,958 users.",playback-api,iOS,LATAM,playback_failure,SEV2,2026-09-25T19:14:52Z,13958,resolved
+INC-00011,Videos fail to start on Roku (NA),"Monitoring on playback-api flagged playback failure for about 1,453 users.",playback-api,Roku,NA,playback_failure,SEV3,2026-09-25T19:50:09Z,1453,resolved
+INC-00012,Videos fail to start on Android (APAC),Monitoring on playback-api flagged playback failure for about 132 users.,playback-api,Android,APAC,playback_failure,SEV4,2026-09-25T23:04:44Z,132,resolved
+INC-00013,Rebuffering above threshold on Android TV (NA),"Monitoring on cdn flagged buffering for about 7,279 users.",cdn,Android TV,NA,buffering,SEV2,2026-09-26T06:52:09Z,7279,resolved
+INC-00014,Subscription payments failing on Android (EU),"Monitoring on billing flagged payment failure for about 1,510 users.",billing,Android,EU,payment_failure,SEV3,2026-09-26T12:12:02Z,1510,resolved
+INC-00015,Videos fail to start on Android (APAC),Monitoring on playback-api flagged playback failure for about 184 users.,playback-api,Android,APAC,playback_failure,SEV4,2026-09-26T13:36:38Z,184,resolved
+INC-00016,Subtitles or audio out of sync on Web (NA),Monitoring on media-pipeline flagged subtitle audio for about 137 users.,media-pipeline,Web,NA,subtitle_audio,SEV4,2026-09-26T17:23:28Z,137,resolved
+INC-00017,Users cannot sign in on Android (NA),"Monitoring on auth flagged login failure for about 58,059 users.",auth,Android,NA,login_failure,SEV1,2026-09-27T13:28:48Z,58059,resolved
+INC-00018,Users cannot sign in on Roku (EU),"Monitoring on auth flagged login failure for about 27,366 users.",auth,Roku,EU,login_failure,SEV1,2026-09-27T15:08:30Z,27366,resolved
+INC-00019,Subtitles or audio out of sync on Android TV (NA),"Monitoring on media-pipeline flagged subtitle audio for about 1,241 users.",media-pipeline,Android TV,NA,subtitle_audio,SEV3,2026-09-27T22:30:14Z,1241,resolved
+INC-00020,Subtitles or audio out of sync on Android TV (APAC),"Monitoring on media-pipeline flagged subtitle audio for about 1,273 users.",media-pipeline,Android TV,APAC,subtitle_audio,SEV3,2026-09-27T23:57:31Z,1273,resolved
+INC-00021,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 8,972 users.",playback-api,Android,NA,playback_failure,SEV1,2026-09-28T00:39:08Z,8972,resolved
+INC-00022,Videos fail to start on Roku (EU),"Monitoring on playback-api flagged playback failure for about 6,762 users.",playback-api,Roku,EU,playback_failure,SEV2,2026-09-28T04:41:52Z,6762,resolved
+INC-00023,Videos fail to start on Android TV (APAC),Monitoring on playback-api flagged playback failure for about 69 users.,playback-api,Android TV,APAC,playback_failure,SEV4,2026-09-28T15:01:16Z,69,resolved
+INC-00024,Videos fail to start on Android (LATAM),Monitoring on playback-api flagged playback failure for about 48 users.,playback-api,Android,LATAM,playback_failure,SEV4,2026-09-28T18:05:21Z,48,resolved
+INC-00025,Subscription payments failing on iOS (NA),"Monitoring on billing flagged payment failure for about 3,449 users.",billing,iOS,NA,payment_failure,SEV3,2026-09-28T19:42:08Z,3449,resolved
+INC-00026,Rebuffering above threshold on Android TV (NA),Monitoring on cdn flagged buffering for about 214 users.,cdn,Android TV,NA,buffering,SEV4,2026-09-28T19:58:44Z,214,resolved
+INC-00027,Videos fail to start on Fire TV (NA),Monitoring on playback-api flagged playback failure for about 38 users.,playback-api,Fire TV,NA,playback_failure,SEV4,2026-09-29T02:26:45Z,38,resolved
+INC-00028,Rebuffering above threshold on Web (NA),Monitoring on cdn flagged buffering for about 619 users.,cdn,Web,NA,buffering,SEV3,2026-09-29T05:26:52Z,619,resolved
+INC-00029,Users cannot sign in on Android (EU),Monitoring on auth flagged login failure for about 904 users.,auth,Android,EU,login_failure,SEV3,2026-09-29T07:12:00Z,904,resolved
+INC-00030,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 478 users.,client-app,Android TV,NA,app_crash,SEV3,2026-09-29T07:35:51Z,478,resolved
+INC-00031,Videos fail to start on iOS (NA),"Monitoring on playback-api flagged playback failure for about 4,243 users.",playback-api,iOS,NA,playback_failure,SEV2,2026-09-29T09:40:12Z,4243,resolved
+INC-00032,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 44 users.,cdn,Roku,NA,buffering,SEV4,2026-09-29T13:58:44Z,44,resolved
+INC-00033,Rebuffering above threshold on iOS (LATAM),Monitoring on cdn flagged buffering for about 76 users.,cdn,iOS,LATAM,buffering,SEV4,2026-09-29T15:18:58Z,76,resolved
+INC-00034,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 215 users.,playback-api,Android,NA,playback_failure,SEV4,2026-09-29T19:18:11Z,215,resolved
+INC-00035,Users cannot sign in on Fire TV (NA),Monitoring on auth flagged login failure for about 572 users.,auth,Fire TV,NA,login_failure,SEV3,2026-09-29T19:59:25Z,572,resolved
+INC-00036,Users cannot sign in on Web (NA),"Monitoring on auth flagged login failure for about 5,467 users.",auth,Web,NA,login_failure,SEV2,2026-09-30T09:36:40Z,5467,resolved
+INC-00037,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 10,424 users.",playback-api,Android,NA,playback_failure,SEV2,2026-09-30T11:15:42Z,10424,resolved
+INC-00038,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 309 users.,cdn,Android,NA,buffering,SEV4,2026-09-30T11:39:59Z,309,resolved
+INC-00039,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 264 users.,cdn,iOS,NA,buffering,SEV4,2026-09-30T17:31:36Z,264,resolved
+INC-00040,Crash rate above threshold on Android TV (EU),Monitoring on client-app flagged app crash for about 103 users.,client-app,Android TV,EU,app_crash,SEV4,2026-09-30T17:54:52Z,103,resolved
+INC-00041,Rebuffering above threshold on Web (NA),"Monitoring on cdn flagged buffering for about 1,072 users.",cdn,Web,NA,buffering,SEV3,2026-09-30T21:02:02Z,1072,resolved
+INC-00042,Videos fail to start on Web (LATAM),Monitoring on playback-api flagged playback failure for about 253 users.,playback-api,Web,LATAM,playback_failure,SEV4,2026-09-30T21:20:42Z,253,resolved
+INC-00043,Crash rate above threshold on Roku (LATAM),"Monitoring on client-app flagged app crash for about 1,180 users.",client-app,Roku,LATAM,app_crash,SEV3,2026-10-01T03:19:19Z,1180,resolved
+INC-00044,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 143 users.,cdn,Android,NA,buffering,SEV4,2026-10-01T05:42:41Z,143,resolved
+INC-00045,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 295 users.,playback-api,Android,NA,playback_failure,SEV4,2026-10-01T08:53:13Z,295,resolved
+INC-00046,Subscription payments failing on Fire TV (EU),"Monitoring on billing flagged payment failure for about 20,648 users.",billing,Fire TV,EU,payment_failure,SEV1,2026-10-01T09:35:33Z,20648,resolved
+INC-00047,Rebuffering above threshold on Android (LATAM),Monitoring on cdn flagged buffering for about 918 users.,cdn,Android,LATAM,buffering,SEV3,2026-10-01T22:54:55Z,918,resolved
+INC-00048,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 128 users.,playback-api,Android TV,NA,playback_failure,SEV4,2026-10-02T14:31:58Z,128,resolved
+INC-00049,Rebuffering above threshold on Android (LATAM),Monitoring on cdn flagged buffering for about 164 users.,cdn,Android,LATAM,buffering,SEV4,2026-10-03T01:14:00Z,164,resolved
+INC-00050,Rebuffering above threshold on Web (LATAM),"Monitoring on cdn flagged buffering for about 1,063 users.",cdn,Web,LATAM,buffering,SEV3,2026-10-03T02:08:38Z,1063,resolved
+INC-00051,Subtitles or audio out of sync on Android (EU),Monitoring on media-pipeline flagged subtitle audio for about 81 users.,media-pipeline,Android,EU,subtitle_audio,SEV4,2026-10-03T03:13:22Z,81,resolved
+INC-00052,Users cannot sign in on Web (LATAM),Monitoring on auth flagged login failure for about 72 users.,auth,Web,LATAM,login_failure,SEV4,2026-10-03T06:49:32Z,72,resolved
+INC-00053,Videos fail to start on Web (APAC),Monitoring on playback-api flagged playback failure for about 976 users.,playback-api,Web,APAC,playback_failure,SEV3,2026-10-03T10:23:03Z,976,resolved
+INC-00054,Crash rate above threshold on iOS (NA),"Monitoring on client-app flagged app crash for about 1,731 users.",client-app,iOS,NA,app_crash,SEV3,2026-10-03T13:29:50Z,1731,resolved
+INC-00055,Users cannot sign in on Web (APAC),"Monitoring on auth flagged login failure for about 46,740 users.",auth,Web,APAC,login_failure,SEV1,2026-10-03T23:12:59Z,46740,resolved
+INC-00056,Crash rate above threshold on Web (NA),Monitoring on client-app flagged app crash for about 896 users.,client-app,Web,NA,app_crash,SEV3,2026-10-04T03:10:39Z,896,resolved
+INC-00057,Rebuffering above threshold on Android TV (EU),Monitoring on cdn flagged buffering for about 83 users.,cdn,Android TV,EU,buffering,SEV4,2026-10-04T04:19:54Z,83,resolved
+INC-00058,Rebuffering above threshold on Web (EU),Monitoring on cdn flagged buffering for about 145 users.,cdn,Web,EU,buffering,SEV4,2026-10-04T20:53:49Z,145,resolved
+INC-00059,Crash rate above threshold on Android TV (APAC),Monitoring on client-app flagged app crash for about 214 users.,client-app,Android TV,APAC,app_crash,SEV4,2026-10-05T01:08:31Z,214,resolved
+INC-00060,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 34 users.,client-app,Android TV,NA,app_crash,SEV4,2026-10-05T05:04:24Z,34,resolved
+INC-00061,Subtitles or audio out of sync on Android TV (NA),Monitoring on media-pipeline flagged subtitle audio for about 63 users.,media-pipeline,Android TV,NA,subtitle_audio,SEV4,2026-10-05T10:11:50Z,63,resolved
+INC-00062,Rebuffering above threshold on Android TV (APAC),"Monitoring on cdn flagged buffering for about 4,332 users.",cdn,Android TV,APAC,buffering,SEV2,2026-10-05T15:15:17Z,4332,resolved
+INC-00063,Subscription payments failing on Android TV (APAC),"Monitoring on billing flagged payment failure for about 30,680 users.",billing,Android TV,APAC,payment_failure,SEV2,2026-10-05T22:00:08Z,30680,resolved
+INC-00064,Rebuffering above threshold on Fire TV (NA),"Monitoring on cdn flagged buffering for about 15,473 users.",cdn,Fire TV,NA,buffering,SEV2,2026-10-05T22:17:17Z,15473,resolved
+INC-00065,Users cannot sign in on Web (NA),"Monitoring on auth flagged login failure for about 8,641 users.",auth,Web,NA,login_failure,SEV2,2026-10-05T23:21:13Z,8641,resolved
+INC-00066,Rebuffering above threshold on Fire TV (APAC),Monitoring on cdn flagged buffering for about 120 users.,cdn,Fire TV,APAC,buffering,SEV4,2026-10-06T01:18:06Z,120,resolved
+INC-00067,Users cannot sign in on iOS (EU),Monitoring on auth flagged login failure for about 292 users.,auth,iOS,EU,login_failure,SEV4,2026-10-06T03:21:47Z,292,resolved
+INC-00068,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 240 users.,cdn,Android,NA,buffering,SEV4,2026-10-06T04:33:50Z,240,resolved
+INC-00069,Subtitles or audio out of sync on Roku (LATAM),"Monitoring on media-pipeline flagged subtitle audio for about 61,876 users.",media-pipeline,Roku,LATAM,subtitle_audio,SEV1,2026-10-06T08:07:41Z,61876,resolved
+INC-00070,Subtitles or audio out of sync on iOS (APAC),Monitoring on media-pipeline flagged subtitle audio for about 149 users.,media-pipeline,iOS,APAC,subtitle_audio,SEV4,2026-10-06T09:23:49Z,149,resolved
+INC-00071,Users cannot sign in on iOS (LATAM),Monitoring on auth flagged login failure for about 124 users.,auth,iOS,LATAM,login_failure,SEV4,2026-10-06T13:15:28Z,124,resolved
+INC-00072,Subtitles or audio out of sync on Android (NA),Monitoring on media-pipeline flagged subtitle audio for about 101 users.,media-pipeline,Android,NA,subtitle_audio,SEV4,2026-10-06T13:56:42Z,101,resolved
+INC-00073,Users cannot sign in on Android (LATAM),Monitoring on auth flagged login failure for about 109 users.,auth,Android,LATAM,login_failure,SEV4,2026-10-06T14:23:38Z,109,resolved
+INC-00074,Videos fail to start on Android (EU),"Monitoring on playback-api flagged playback failure for about 1,257 users.",playback-api,Android,EU,playback_failure,SEV3,2026-10-06T16:38:49Z,1257,resolved
+INC-00075,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 448 users.,playback-api,iOS,NA,playback_failure,SEV3,2026-10-06T17:14:49Z,448,resolved
+INC-00076,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 294 users.,playback-api,Web,EU,playback_failure,SEV4,2026-10-06T18:34:16Z,294,resolved
+INC-00077,Videos fail to start on Fire TV (NA),Monitoring on playback-api flagged playback failure for about 394 users.,playback-api,Fire TV,NA,playback_failure,SEV4,2026-10-07T03:43:22Z,394,resolved
+INC-00078,Users cannot sign in on Web (NA),Monitoring on auth flagged login failure for about 171 users.,auth,Web,NA,login_failure,SEV4,2026-10-07T04:15:32Z,171,resolved
+INC-00079,Crash rate above threshold on Fire TV (EU),Monitoring on client-app flagged app crash for about 69 users.,client-app,Fire TV,EU,app_crash,SEV4,2026-10-07T05:29:12Z,69,resolved
+INC-00080,Rebuffering above threshold on Web (EU),"Monitoring on cdn flagged buffering for about 16,888 users.",cdn,Web,EU,buffering,SEV1,2026-10-07T13:17:03Z,16888,resolved
+INC-00081,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 159 users.,cdn,Android,NA,buffering,SEV4,2026-10-07T19:06:18Z,159,resolved
+INC-00082,Subtitles or audio out of sync on Roku (NA),"Monitoring on media-pipeline flagged subtitle audio for about 24,891 users.",media-pipeline,Roku,NA,subtitle_audio,SEV1,2026-10-08T05:15:53Z,24891,resolved
+INC-00083,Crash rate above threshold on iOS (LATAM),Monitoring on client-app flagged app crash for about 109 users.,client-app,iOS,LATAM,app_crash,SEV4,2026-10-08T15:15:25Z,109,resolved
+INC-00084,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 92 users.,cdn,Android,NA,buffering,SEV4,2026-10-08T18:57:16Z,92,resolved
+INC-00085,Users cannot sign in on iOS (EU),Monitoring on auth flagged login failure for about 80 users.,auth,iOS,EU,login_failure,SEV4,2026-10-08T21:29:11Z,80,resolved
+INC-00086,Users cannot sign in on iOS (LATAM),Monitoring on auth flagged login failure for about 161 users.,auth,iOS,LATAM,login_failure,SEV4,2026-10-08T23:59:20Z,161,resolved
+INC-00087,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 29,544 users.",playback-api,Web,NA,playback_failure,SEV1,2026-10-09T09:41:58Z,29544,resolved
+INC-00088,Videos fail to start on Roku (NA),Monitoring on playback-api flagged playback failure for about 288 users.,playback-api,Roku,NA,playback_failure,SEV4,2026-10-10T02:12:22Z,288,resolved
+INC-00089,Users cannot sign in on Android (EU),Monitoring on auth flagged login failure for about 873 users.,auth,Android,EU,login_failure,SEV3,2026-10-10T03:31:19Z,873,resolved
+INC-00090,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 5,684 users.",playback-api,Android,NA,playback_failure,SEV2,2026-10-10T04:35:13Z,5684,resolved
+INC-00091,Rebuffering above threshold on Android TV (EU),"Monitoring on cdn flagged buffering for about 1,927 users.",cdn,Android TV,EU,buffering,SEV3,2026-10-10T06:02:12Z,1927,resolved
+INC-00092,Subtitles or audio out of sync on Android (NA),"Monitoring on media-pipeline flagged subtitle audio for about 3,269 users.",media-pipeline,Android,NA,subtitle_audio,SEV2,2026-10-10T11:37:20Z,3269,resolved
+INC-00093,Users cannot sign in on Android (LATAM),Monitoring on auth flagged login failure for about 125 users.,auth,Android,LATAM,login_failure,SEV4,2026-10-10T13:19:39Z,125,resolved
+INC-00094,Rebuffering above threshold on Fire TV (APAC),Monitoring on cdn flagged buffering for about 56 users.,cdn,Fire TV,APAC,buffering,SEV4,2026-10-10T14:35:58Z,56,resolved
+INC-00095,Videos fail to start on Android (APAC),Monitoring on playback-api flagged playback failure for about 607 users.,playback-api,Android,APAC,playback_failure,SEV3,2026-10-10T18:04:59Z,607,resolved
+INC-00096,Videos fail to start on Android TV (EU),Monitoring on playback-api flagged playback failure for about 90 users.,playback-api,Android TV,EU,playback_failure,SEV4,2026-10-10T18:30:33Z,90,resolved
+INC-00097,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 187 users.,playback-api,Web,NA,playback_failure,SEV4,2026-10-10T20:42:17Z,187,resolved
+INC-00098,Subscription payments failing on Android (EU),"Monitoring on billing flagged payment failure for about 2,755 users.",billing,Android,EU,payment_failure,SEV3,2026-10-11T06:38:49Z,2755,resolved
+INC-00099,Videos fail to start on iOS (APAC),"Monitoring on playback-api flagged playback failure for about 1,241 users.",playback-api,iOS,APAC,playback_failure,SEV3,2026-10-11T09:05:26Z,1241,resolved
+INC-00100,Crash rate above threshold on Web (NA),"Monitoring on client-app flagged app crash for about 24,987 users.",client-app,Web,NA,app_crash,SEV2,2026-10-11T09:12:24Z,24987,resolved
+INC-00101,Rebuffering above threshold on Fire TV (EU),"Monitoring on cdn flagged buffering for about 1,524 users.",cdn,Fire TV,EU,buffering,SEV3,2026-10-11T11:38:42Z,1524,resolved
+INC-00102,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 7,541 users.",client-app,Android,NA,app_crash,SEV2,2026-10-11T20:57:41Z,7541,resolved
+INC-00103,Subtitles or audio out of sync on Web (LATAM),"Monitoring on media-pipeline flagged subtitle audio for about 1,058 users.",media-pipeline,Web,LATAM,subtitle_audio,SEV4,2026-10-11T22:23:16Z,1058,resolved
+INC-00104,Crash rate above threshold on Android (NA),Monitoring on client-app flagged app crash for about 111 users.,client-app,Android,NA,app_crash,SEV4,2026-10-12T00:48:24Z,111,resolved
+INC-00105,Subtitles or audio out of sync on Web (LATAM),"Monitoring on media-pipeline flagged subtitle audio for about 114,954 users.",media-pipeline,Web,LATAM,subtitle_audio,SEV1,2026-10-12T08:05:25Z,114954,resolved
+INC-00106,Videos fail to start on Web (LATAM),Monitoring on playback-api flagged playback failure for about 84 users.,playback-api,Web,LATAM,playback_failure,SEV4,2026-10-12T20:07:25Z,84,resolved
+INC-00107,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 383 users.,playback-api,Web,EU,playback_failure,SEV4,2026-10-12T20:31:00Z,383,resolved
+INC-00108,Subtitles or audio out of sync on Android TV (NA),Monitoring on media-pipeline flagged subtitle audio for about 217 users.,media-pipeline,Android TV,NA,subtitle_audio,SEV4,2026-10-12T22:21:04Z,217,resolved
+INC-00109,Users cannot sign in on Fire TV (APAC),Monitoring on auth flagged login failure for about 249 users.,auth,Fire TV,APAC,login_failure,SEV4,2026-10-13T00:48:18Z,249,resolved
+INC-00110,Users cannot sign in on Fire TV (NA),Monitoring on auth flagged login failure for about 179 users.,auth,Fire TV,NA,login_failure,SEV4,2026-10-13T01:47:57Z,179,resolved
+INC-00111,Subscription payments failing on Android (NA),Monitoring on billing flagged payment failure for about 934 users.,billing,Android,NA,payment_failure,SEV3,2026-10-13T02:57:19Z,934,resolved
+INC-00112,Rebuffering above threshold on iOS (LATAM),"Monitoring on cdn flagged buffering for about 1,072 users.",cdn,iOS,LATAM,buffering,SEV3,2026-10-14T03:14:37Z,1072,resolved
+INC-00113,Crash rate above threshold on iOS (EU),Monitoring on client-app flagged app crash for about 207 users.,client-app,iOS,EU,app_crash,SEV4,2026-10-14T05:32:41Z,207,resolved
+INC-00114,Rebuffering above threshold on Android TV (NA),Monitoring on cdn flagged buffering for about 116 users.,cdn,Android TV,NA,buffering,SEV4,2026-10-14T05:40:13Z,116,resolved
+INC-00115,Crash rate above threshold on iOS (NA),Monitoring on client-app flagged app crash for about 44 users.,client-app,iOS,NA,app_crash,SEV4,2026-10-14T09:24:51Z,44,resolved
+INC-00116,Rebuffering above threshold on Web (LATAM),Monitoring on cdn flagged buffering for about 196 users.,cdn,Web,LATAM,buffering,SEV4,2026-10-14T09:25:25Z,196,resolved
+INC-00117,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 739 users.,playback-api,iOS,EU,playback_failure,SEV3,2026-10-14T17:19:11Z,739,resolved
+INC-00118,Videos fail to start on Android TV (LATAM),Monitoring on playback-api flagged playback failure for about 670 users.,playback-api,Android TV,LATAM,playback_failure,SEV3,2026-10-14T18:20:12Z,670,resolved
+INC-00119,Subtitles or audio out of sync on Roku (EU),"Monitoring on media-pipeline flagged subtitle audio for about 1,893 users.",media-pipeline,Roku,EU,subtitle_audio,SEV3,2026-10-14T19:15:43Z,1893,resolved
+INC-00120,Videos fail to start on Roku (EU),"Monitoring on playback-api flagged playback failure for about 4,318 users.",playback-api,Roku,EU,playback_failure,SEV2,2026-10-14T19:59:04Z,4318,resolved
+INC-00121,Videos fail to start on iOS (EU),"Monitoring on playback-api flagged playback failure for about 5,294 users.",playback-api,iOS,EU,playback_failure,SEV3,2026-10-15T07:51:05Z,5294,resolved
+INC-00122,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,247 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-10-15T11:25:28Z,1247,resolved
+INC-00123,Rebuffering above threshold on Roku (EU),Monitoring on cdn flagged buffering for about 152 users.,cdn,Roku,EU,buffering,SEV4,2026-10-15T22:54:30Z,152,resolved
+INC-00124,Subtitles or audio out of sync on Android (EU),Monitoring on media-pipeline flagged subtitle audio for about 953 users.,media-pipeline,Android,EU,subtitle_audio,SEV3,2026-10-16T07:24:50Z,953,resolved
+INC-00125,Videos fail to start on Android (LATAM),"Monitoring on playback-api flagged playback failure for about 18,932 users.",playback-api,Android,LATAM,playback_failure,SEV1,2026-10-16T08:25:26Z,18932,resolved
+INC-00126,Rebuffering above threshold on iOS (APAC),Monitoring on cdn flagged buffering for about 74 users.,cdn,iOS,APAC,buffering,SEV4,2026-10-16T11:51:05Z,74,resolved
+INC-00127,Videos fail to start on iOS (NA),"Monitoring on playback-api flagged playback failure for about 1,156 users.",playback-api,iOS,NA,playback_failure,SEV3,2026-10-16T14:58:47Z,1156,resolved
+INC-00128,Rebuffering above threshold on Android TV (EU),Monitoring on cdn flagged buffering for about 129 users.,cdn,Android TV,EU,buffering,SEV4,2026-10-16T16:10:32Z,129,resolved
+INC-00129,Crash rate above threshold on Android (NA),Monitoring on client-app flagged app crash for about 841 users.,client-app,Android,NA,app_crash,SEV3,2026-10-16T22:45:48Z,841,resolved
+INC-00130,Rebuffering above threshold on iOS (EU),Monitoring on cdn flagged buffering for about 559 users.,cdn,iOS,EU,buffering,SEV4,2026-10-16T23:01:03Z,559,resolved
+INC-00131,Subscription payments failing on Web (LATAM),Monitoring on billing flagged payment failure for about 217 users.,billing,Web,LATAM,payment_failure,SEV4,2026-10-17T09:58:16Z,217,resolved
+INC-00132,Crash rate above threshold on iOS (LATAM),"Monitoring on client-app flagged app crash for about 1,896 users.",client-app,iOS,LATAM,app_crash,SEV3,2026-10-17T12:11:30Z,1896,resolved
+INC-00133,Rebuffering above threshold on Android TV (NA),Monitoring on cdn flagged buffering for about 378 users.,cdn,Android TV,NA,buffering,SEV4,2026-10-17T20:44:55Z,378,resolved
+INC-00134,Videos fail to start on Android (EU),Monitoring on playback-api flagged playback failure for about 221 users.,playback-api,Android,EU,playback_failure,SEV4,2026-10-17T23:13:52Z,221,resolved
+INC-00135,Rebuffering above threshold on Android TV (EU),"Monitoring on cdn flagged buffering for about 32,032 users.",cdn,Android TV,EU,buffering,SEV1,2026-10-18T06:09:22Z,32032,resolved
+INC-00136,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 155 users.,cdn,Roku,NA,buffering,SEV4,2026-10-18T06:23:39Z,155,resolved
+INC-00137,Rebuffering above threshold on Android TV (APAC),"Monitoring on cdn flagged buffering for about 3,372 users.",cdn,Android TV,APAC,buffering,SEV3,2026-10-18T13:55:02Z,3372,resolved
+INC-00138,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 117 users.,playback-api,Web,NA,playback_failure,SEV4,2026-10-18T14:25:27Z,117,resolved
+INC-00139,Crash rate above threshold on Web (LATAM),"Monitoring on client-app flagged app crash for about 2,187 users.",client-app,Web,LATAM,app_crash,SEV3,2026-10-18T16:20:15Z,2187,resolved
+INC-00140,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 211 users.,cdn,iOS,NA,buffering,SEV4,2026-10-18T17:19:56Z,211,resolved
+INC-00141,Rebuffering above threshold on iOS (EU),"Monitoring on cdn flagged buffering for about 8,709 users.",cdn,iOS,EU,buffering,SEV2,2026-10-18T18:25:58Z,8709,resolved
+INC-00142,Users cannot sign in on Web (APAC),"Monitoring on auth flagged login failure for about 6,601 users.",auth,Web,APAC,login_failure,SEV2,2026-10-19T13:29:34Z,6601,resolved
+INC-00143,Users cannot sign in on iOS (NA),Monitoring on auth flagged login failure for about 218 users.,auth,iOS,NA,login_failure,SEV4,2026-10-19T15:38:12Z,218,resolved
+INC-00144,Users cannot sign in on Android (NA),Monitoring on auth flagged login failure for about 82 users.,auth,Android,NA,login_failure,SEV4,2026-10-19T17:06:47Z,82,resolved
+INC-00145,Rebuffering above threshold on Web (NA),"Monitoring on cdn flagged buffering for about 7,758 users.",cdn,Web,NA,buffering,SEV2,2026-10-19T17:22:51Z,7758,resolved
+INC-00146,Subtitles or audio out of sync on Android TV (APAC),"Monitoring on media-pipeline flagged subtitle audio for about 1,723 users.",media-pipeline,Android TV,APAC,subtitle_audio,SEV3,2026-10-20T02:29:39Z,1723,resolved
+INC-00147,Videos fail to start on Roku (LATAM),"Monitoring on playback-api flagged playback failure for about 5,939 users.",playback-api,Roku,LATAM,playback_failure,SEV2,2026-10-20T03:08:31Z,5939,resolved
+INC-00148,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 269 users.,playback-api,Android,NA,playback_failure,SEV4,2026-10-20T08:48:21Z,269,resolved
+INC-00149,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 64 users.,playback-api,Web,NA,playback_failure,SEV4,2026-10-20T12:50:04Z,64,resolved
+INC-00150,Subtitles or audio out of sync on iOS (NA),"Monitoring on media-pipeline flagged subtitle audio for about 5,503 users.",media-pipeline,iOS,NA,subtitle_audio,SEV2,2026-10-20T12:55:10Z,5503,resolved
+INC-00151,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 142 users.,playback-api,Android,NA,playback_failure,SEV4,2026-10-20T17:52:22Z,142,resolved
+INC-00152,Users cannot sign in on iOS (NA),Monitoring on auth flagged login failure for about 362 users.,auth,iOS,NA,login_failure,SEV4,2026-10-20T18:45:25Z,362,resolved
+INC-00153,Videos fail to start on Web (LATAM),Monitoring on playback-api flagged playback failure for about 71 users.,playback-api,Web,LATAM,playback_failure,SEV4,2026-10-20T21:45:50Z,71,resolved
+INC-00154,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 85 users.,cdn,iOS,NA,buffering,SEV4,2026-10-21T03:40:09Z,85,resolved
+INC-00155,Rebuffering above threshold on Android TV (EU),Monitoring on cdn flagged buffering for about 871 users.,cdn,Android TV,EU,buffering,SEV3,2026-10-21T05:03:58Z,871,resolved
+INC-00156,Rebuffering above threshold on Android TV (APAC),Monitoring on cdn flagged buffering for about 872 users.,cdn,Android TV,APAC,buffering,SEV3,2026-10-21T06:17:31Z,872,resolved
+INC-00157,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 15,432 users.",cdn,iOS,NA,buffering,SEV2,2026-10-21T09:26:40Z,15432,resolved
+INC-00158,Crash rate above threshold on Web (NA),Monitoring on client-app flagged app crash for about 673 users.,client-app,Web,NA,app_crash,SEV3,2026-10-21T12:57:53Z,673,resolved
+INC-00159,Rebuffering above threshold on Fire TV (EU),Monitoring on cdn flagged buffering for about 120 users.,cdn,Fire TV,EU,buffering,SEV4,2026-10-21T16:14:51Z,120,resolved
+INC-00160,Rebuffering above threshold on Fire TV (NA),Monitoring on cdn flagged buffering for about 173 users.,cdn,Fire TV,NA,buffering,SEV4,2026-10-21T16:28:32Z,173,resolved
+INC-00161,Crash rate above threshold on Android TV (NA),"Monitoring on client-app flagged app crash for about 1,345 users.",client-app,Android TV,NA,app_crash,SEV3,2026-10-21T22:01:39Z,1345,resolved
+INC-00162,Videos fail to start on iOS (EU),"Monitoring on playback-api flagged playback failure for about 1,490 users.",playback-api,iOS,EU,playback_failure,SEV3,2026-10-22T01:28:53Z,1490,resolved
+INC-00163,Videos fail to start on iOS (NA),"Monitoring on playback-api flagged playback failure for about 6,357 users.",playback-api,iOS,NA,playback_failure,SEV2,2026-10-22T12:13:12Z,6357,resolved
+INC-00164,Crash rate above threshold on Android (EU),Monitoring on client-app flagged app crash for about 783 users.,client-app,Android,EU,app_crash,SEV3,2026-10-22T12:49:27Z,783,resolved
+INC-00165,Videos fail to start on Fire TV (APAC),Monitoring on playback-api flagged playback failure for about 62 users.,playback-api,Fire TV,APAC,playback_failure,SEV4,2026-10-22T19:18:00Z,62,resolved
+INC-00166,Subtitles or audio out of sync on Web (LATAM),Monitoring on media-pipeline flagged subtitle audio for about 82 users.,media-pipeline,Web,LATAM,subtitle_audio,SEV4,2026-10-22T23:09:47Z,82,resolved
+INC-00167,Subtitles or audio out of sync on Web (NA),Monitoring on media-pipeline flagged subtitle audio for about 98 users.,media-pipeline,Web,NA,subtitle_audio,SEV4,2026-10-23T00:28:02Z,98,resolved
+INC-00168,Rebuffering above threshold on iOS (EU),"Monitoring on cdn flagged buffering for about 2,532 users.",cdn,iOS,EU,buffering,SEV3,2026-10-23T02:28:39Z,2532,resolved
+INC-00169,Users cannot sign in on Roku (NA),Monitoring on auth flagged login failure for about 274 users.,auth,Roku,NA,login_failure,SEV4,2026-10-23T20:21:04Z,274,resolved
+INC-00170,Rebuffering above threshold on Web (NA),"Monitoring on cdn flagged buffering for about 1,176 users.",cdn,Web,NA,buffering,SEV3,2026-10-24T17:49:26Z,1176,resolved
+INC-00171,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 1,193 users.",client-app,Android,NA,app_crash,SEV3,2026-10-25T01:45:28Z,1193,resolved
+INC-00172,Videos fail to start on Fire TV (NA),Monitoring on playback-api flagged playback failure for about 65 users.,playback-api,Fire TV,NA,playback_failure,SEV4,2026-10-25T03:25:51Z,65,resolved
+INC-00173,Videos fail to start on Web (LATAM),"Monitoring on playback-api flagged playback failure for about 3,365 users.",playback-api,Web,LATAM,playback_failure,SEV3,2026-10-25T06:17:47Z,3365,resolved
+INC-00174,Rebuffering above threshold on iOS (APAC),Monitoring on cdn flagged buffering for about 151 users.,cdn,iOS,APAC,buffering,SEV4,2026-10-25T06:38:39Z,151,resolved
+INC-00175,Videos fail to start on Web (APAC),Monitoring on playback-api flagged playback failure for about 319 users.,playback-api,Web,APAC,playback_failure,SEV4,2026-10-25T15:14:15Z,319,resolved
+INC-00176,Rebuffering above threshold on Android (APAC),"Monitoring on cdn flagged buffering for about 1,849 users.",cdn,Android,APAC,buffering,SEV3,2026-10-25T22:42:47Z,1849,resolved
+INC-00177,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 7,591 users.",cdn,Android,NA,buffering,SEV2,2026-10-26T00:57:25Z,7591,resolved
+INC-00178,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 1,058 users.",cdn,Android,NA,buffering,SEV3,2026-10-26T01:03:53Z,1058,resolved
+INC-00179,Subscription payments failing on Android (LATAM),Monitoring on billing flagged payment failure for about 200 users.,billing,Android,LATAM,payment_failure,SEV4,2026-10-26T01:05:59Z,200,resolved
+INC-00180,Subtitles or audio out of sync on Roku (NA),Monitoring on media-pipeline flagged subtitle audio for about 127 users.,media-pipeline,Roku,NA,subtitle_audio,SEV4,2026-10-26T13:18:56Z,127,resolved
+INC-00181,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 244 users.,cdn,Roku,NA,buffering,SEV4,2026-10-26T19:38:48Z,244,resolved
+INC-00182,Subscription payments failing on iOS (EU),Monitoring on billing flagged payment failure for about 124 users.,billing,iOS,EU,payment_failure,SEV4,2026-10-26T22:51:31Z,124,resolved
+INC-00183,Users cannot sign in on Fire TV (NA),Monitoring on auth flagged login failure for about 58 users.,auth,Fire TV,NA,login_failure,SEV4,2026-10-27T01:26:14Z,58,resolved
+INC-00184,Rebuffering above threshold on Android (LATAM),Monitoring on cdn flagged buffering for about 75 users.,cdn,Android,LATAM,buffering,SEV4,2026-10-27T08:17:31Z,75,resolved
+INC-00185,Videos fail to start on Fire TV (NA),"Monitoring on playback-api flagged playback failure for about 11,271 users.",playback-api,Fire TV,NA,playback_failure,SEV2,2026-10-27T15:07:40Z,11271,resolved
+INC-00186,Subtitles or audio out of sync on Android (EU),Monitoring on media-pipeline flagged subtitle audio for about 386 users.,media-pipeline,Android,EU,subtitle_audio,SEV4,2026-10-27T17:44:29Z,386,resolved
+INC-00187,Rebuffering above threshold on Web (NA),"Monitoring on cdn flagged buffering for about 1,871 users.",cdn,Web,NA,buffering,SEV3,2026-10-28T00:18:15Z,1871,resolved
+INC-00188,Subscription payments failing on Web (LATAM),"Monitoring on billing flagged payment failure for about 1,388 users.",billing,Web,LATAM,payment_failure,SEV3,2026-10-28T02:17:46Z,1388,resolved
+INC-00189,Rebuffering above threshold on iOS (EU),"Monitoring on cdn flagged buffering for about 1,512 users.",cdn,iOS,EU,buffering,SEV3,2026-10-28T03:36:15Z,1512,resolved
+INC-00190,Subtitles or audio out of sync on iOS (EU),Monitoring on media-pipeline flagged subtitle audio for about 61 users.,media-pipeline,iOS,EU,subtitle_audio,SEV4,2026-10-28T09:25:45Z,61,resolved
+INC-00191,Crash rate above threshold on iOS (EU),Monitoring on client-app flagged app crash for about 81 users.,client-app,iOS,EU,app_crash,SEV4,2026-10-28T10:29:49Z,81,resolved
+INC-00192,Rebuffering above threshold on Roku (EU),Monitoring on cdn flagged buffering for about 197 users.,cdn,Roku,EU,buffering,SEV4,2026-10-28T11:02:40Z,197,resolved
+INC-00193,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,127 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-10-28T22:13:27Z,1127,resolved
+INC-00194,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 330 users.,cdn,Roku,NA,buffering,SEV4,2026-10-28T22:22:28Z,330,resolved
+INC-00195,Crash rate above threshold on Web (NA),"Monitoring on client-app flagged app crash for about 2,030 users.",client-app,Web,NA,app_crash,SEV3,2026-10-29T01:56:20Z,2030,resolved
+INC-00196,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 106 users.,client-app,Android TV,NA,app_crash,SEV4,2026-10-29T05:12:36Z,106,resolved
+INC-00197,Subscription payments failing on iOS (LATAM),"Monitoring on billing flagged payment failure for about 14,244 users.",billing,iOS,LATAM,payment_failure,SEV2,2026-10-29T06:07:59Z,14244,resolved
+INC-00198,Crash rate above threshold on Fire TV (APAC),Monitoring on client-app flagged app crash for about 158 users.,client-app,Fire TV,APAC,app_crash,SEV4,2026-10-29T07:51:40Z,158,resolved
+INC-00199,Crash rate above threshold on Roku (EU),"Monitoring on client-app flagged app crash for about 54,478 users.",client-app,Roku,EU,app_crash,SEV1,2026-10-29T09:13:20Z,54478,resolved
+INC-00200,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 219 users.,client-app,Android TV,NA,app_crash,SEV4,2026-10-29T11:12:27Z,219,resolved
+INC-00201,Rebuffering above threshold on Android (EU),Monitoring on cdn flagged buffering for about 58 users.,cdn,Android,EU,buffering,SEV4,2026-10-29T15:27:26Z,58,resolved
+INC-00202,Users cannot sign in on iOS (NA),Monitoring on auth flagged login failure for about 162 users.,auth,iOS,NA,login_failure,SEV4,2026-10-30T03:40:58Z,162,resolved
+INC-00203,Crash rate above threshold on Android (APAC),"Monitoring on client-app flagged app crash for about 1,953 users.",client-app,Android,APAC,app_crash,SEV3,2026-10-30T06:29:32Z,1953,resolved
+INC-00204,Videos fail to start on Fire TV (APAC),Monitoring on playback-api flagged playback failure for about 140 users.,playback-api,Fire TV,APAC,playback_failure,SEV4,2026-10-30T13:35:08Z,140,resolved
+INC-00205,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 255 users.,cdn,iOS,NA,buffering,SEV4,2026-10-30T14:07:31Z,255,resolved
+INC-00206,Rebuffering above threshold on iOS (APAC),Monitoring on cdn flagged buffering for about 296 users.,cdn,iOS,APAC,buffering,SEV4,2026-10-30T14:51:53Z,296,resolved
+INC-00207,Crash rate above threshold on Android (EU),Monitoring on client-app flagged app crash for about 211 users.,client-app,Android,EU,app_crash,SEV4,2026-10-30T23:40:18Z,211,resolved
+INC-00208,Rebuffering above threshold on Android (APAC),"Monitoring on cdn flagged buffering for about 1,648 users.",cdn,Android,APAC,buffering,SEV3,2026-10-31T02:11:39Z,1648,resolved
+INC-00209,Rebuffering above threshold on Android TV (LATAM),Monitoring on cdn flagged buffering for about 331 users.,cdn,Android TV,LATAM,buffering,SEV4,2026-10-31T19:25:32Z,331,resolved
+INC-00210,Users cannot sign in on Web (EU),Monitoring on auth flagged login failure for about 148 users.,auth,Web,EU,login_failure,SEV4,2026-10-31T19:48:55Z,148,resolved
+INC-00211,Subtitles or audio out of sync on Web (APAC),"Monitoring on media-pipeline flagged subtitle audio for about 23,770 users.",media-pipeline,Web,APAC,subtitle_audio,SEV1,2026-11-01T01:00:17Z,23770,resolved
+INC-00212,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 2,710 users.",cdn,Android,NA,buffering,SEV3,2026-11-01T06:36:48Z,2710,resolved
+INC-00213,Videos fail to start on Android (APAC),"Monitoring on playback-api flagged playback failure for about 1,572 users.",playback-api,Android,APAC,playback_failure,SEV2,2026-11-01T11:01:27Z,1572,resolved
+INC-00214,Rebuffering above threshold on Android TV (NA),Monitoring on cdn flagged buffering for about 129 users.,cdn,Android TV,NA,buffering,SEV4,2026-11-01T21:05:32Z,129,resolved
+INC-00215,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 359 users.,cdn,iOS,NA,buffering,SEV4,2026-11-01T21:16:07Z,359,resolved
+INC-00216,Rebuffering above threshold on Fire TV (LATAM),Monitoring on cdn flagged buffering for about 198 users.,cdn,Fire TV,LATAM,buffering,SEV4,2026-11-02T12:29:52Z,198,resolved
+INC-00217,Crash rate above threshold on iOS (LATAM),Monitoring on client-app flagged app crash for about 76 users.,client-app,iOS,LATAM,app_crash,SEV4,2026-11-02T15:56:55Z,76,resolved
+INC-00218,Crash rate above threshold on Web (NA),"Monitoring on client-app flagged app crash for about 11,884 users.",client-app,Web,NA,app_crash,SEV2,2026-11-02T18:47:00Z,11884,resolved
+INC-00219,Subscription payments failing on Fire TV (NA),"Monitoring on billing flagged payment failure for about 11,649 users.",billing,Fire TV,NA,payment_failure,SEV2,2026-11-03T08:34:25Z,11649,resolved
+INC-00220,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 9,286 users.",playback-api,Android,NA,playback_failure,SEV2,2026-11-03T10:44:21Z,9286,resolved
+INC-00221,Subscription payments failing on iOS (NA),Monitoring on billing flagged payment failure for about 149 users.,billing,iOS,NA,payment_failure,SEV4,2026-11-03T14:30:47Z,149,resolved
+INC-00222,Videos fail to start on Android TV (EU),Monitoring on playback-api flagged playback failure for about 110 users.,playback-api,Android TV,EU,playback_failure,SEV4,2026-11-03T16:40:25Z,110,resolved
+INC-00223,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 251 users.,cdn,Roku,NA,buffering,SEV4,2026-11-03T17:52:13Z,251,resolved
+INC-00224,Videos fail to start on Web (APAC),Monitoring on playback-api flagged playback failure for about 160 users.,playback-api,Web,APAC,playback_failure,SEV4,2026-11-04T00:18:56Z,160,resolved
+INC-00225,Users cannot sign in on Roku (APAC),Monitoring on auth flagged login failure for about 96 users.,auth,Roku,APAC,login_failure,SEV4,2026-11-04T05:45:06Z,96,resolved
+INC-00226,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 122 users.,playback-api,Web,NA,playback_failure,SEV4,2026-11-04T11:53:17Z,122,resolved
+INC-00227,Crash rate above threshold on Android TV (APAC),"Monitoring on client-app flagged app crash for about 4,244 users.",client-app,Android TV,APAC,app_crash,SEV3,2026-11-04T19:48:18Z,4244,resolved
+INC-00228,Users cannot sign in on Android (LATAM),Monitoring on auth flagged login failure for about 167 users.,auth,Android,LATAM,login_failure,SEV4,2026-11-05T01:22:25Z,167,resolved
+INC-00229,Videos fail to start on iOS (NA),"Monitoring on playback-api flagged playback failure for about 12,919 users.",playback-api,iOS,NA,playback_failure,SEV2,2026-11-05T07:25:14Z,12919,resolved
+INC-00230,Crash rate above threshold on Fire TV (NA),"Monitoring on client-app flagged app crash for about 1,907 users.",client-app,Fire TV,NA,app_crash,SEV3,2026-11-05T07:52:12Z,1907,resolved
+INC-00231,Users cannot sign in on iOS (NA),Monitoring on auth flagged login failure for about 56 users.,auth,iOS,NA,login_failure,SEV4,2026-11-05T13:14:51Z,56,resolved
+INC-00232,Rebuffering above threshold on Android TV (NA),Monitoring on cdn flagged buffering for about 79 users.,cdn,Android TV,NA,buffering,SEV4,2026-11-05T20:22:19Z,79,resolved
+INC-00233,Users cannot sign in on iOS (NA),Monitoring on auth flagged login failure for about 369 users.,auth,iOS,NA,login_failure,SEV3,2026-11-05T22:36:53Z,369,resolved
+INC-00234,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 1,264 users.",playback-api,Web,NA,playback_failure,SEV3,2026-11-06T02:03:09Z,1264,resolved
+INC-00235,Videos fail to start on Fire TV (NA),Monitoring on playback-api flagged playback failure for about 363 users.,playback-api,Fire TV,NA,playback_failure,SEV4,2026-11-06T03:41:40Z,363,resolved
+INC-00236,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 9,844 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-11-07T01:43:17Z,9844,resolved
+INC-00237,Crash rate above threshold on Android (APAC),Monitoring on client-app flagged app crash for about 45 users.,client-app,Android,APAC,app_crash,SEV4,2026-11-07T04:53:44Z,45,resolved
+INC-00238,Videos fail to start on Android TV (LATAM),Monitoring on playback-api flagged playback failure for about 54 users.,playback-api,Android TV,LATAM,playback_failure,SEV4,2026-11-07T07:00:03Z,54,resolved
+INC-00239,Subscription payments failing on iOS (LATAM),Monitoring on billing flagged payment failure for about 254 users.,billing,iOS,LATAM,payment_failure,SEV4,2026-11-07T22:58:20Z,254,resolved
+INC-00240,Subscription payments failing on Android (NA),Monitoring on billing flagged payment failure for about 401 users.,billing,Android,NA,payment_failure,SEV4,2026-11-08T01:48:13Z,401,resolved
+INC-00241,Videos fail to start on Web (LATAM),Monitoring on playback-api flagged playback failure for about 138 users.,playback-api,Web,LATAM,playback_failure,SEV4,2026-11-08T12:41:00Z,138,resolved
+INC-00242,Crash rate above threshold on Android TV (EU),"Monitoring on client-app flagged app crash for about 1,652 users.",client-app,Android TV,EU,app_crash,SEV3,2026-11-08T14:50:53Z,1652,resolved
+INC-00243,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 7,676 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-11-08T20:10:43Z,7676,resolved
+INC-00244,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 149 users.,playback-api,Web,EU,playback_failure,SEV4,2026-11-08T23:34:01Z,149,resolved
+INC-00245,Crash rate above threshold on Android TV (NA),Monitoring on client-app flagged app crash for about 697 users.,client-app,Android TV,NA,app_crash,SEV3,2026-11-09T04:25:26Z,697,resolved
+INC-00246,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 88 users.,playback-api,Web,EU,playback_failure,SEV4,2026-11-09T06:35:53Z,88,resolved
+INC-00247,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 1,687 users.",playback-api,Android TV,APAC,playback_failure,SEV3,2026-11-09T10:39:16Z,1687,resolved
+INC-00248,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 432 users.,playback-api,Android TV,NA,playback_failure,SEV4,2026-11-09T15:16:36Z,432,resolved
+INC-00249,Crash rate above threshold on Web (LATAM),Monitoring on client-app flagged app crash for about 701 users.,client-app,Web,LATAM,app_crash,SEV3,2026-11-10T01:11:20Z,701,resolved
+INC-00250,Videos fail to start on Android (EU),"Monitoring on playback-api flagged playback failure for about 1,720 users.",playback-api,Android,EU,playback_failure,SEV3,2026-11-10T05:20:01Z,1720,resolved
+INC-00251,Videos fail to start on Roku (NA),Monitoring on playback-api flagged playback failure for about 329 users.,playback-api,Roku,NA,playback_failure,SEV4,2026-11-10T08:53:34Z,329,resolved
+INC-00252,Videos fail to start on Roku (EU),Monitoring on playback-api flagged playback failure for about 128 users.,playback-api,Roku,EU,playback_failure,SEV4,2026-11-10T14:23:16Z,128,resolved
+INC-00253,Crash rate above threshold on Android TV (EU),Monitoring on client-app flagged app crash for about 404 users.,client-app,Android TV,EU,app_crash,SEV4,2026-11-11T05:33:46Z,404,resolved
+INC-00254,Rebuffering above threshold on Android TV (LATAM),Monitoring on cdn flagged buffering for about 101 users.,cdn,Android TV,LATAM,buffering,SEV4,2026-11-11T06:31:27Z,101,resolved
+INC-00255,Rebuffering above threshold on Roku (NA),"Monitoring on cdn flagged buffering for about 1,269 users.",cdn,Roku,NA,buffering,SEV3,2026-11-11T06:51:32Z,1269,resolved
+INC-00256,Subscription payments failing on Roku (EU),Monitoring on billing flagged payment failure for about 174 users.,billing,Roku,EU,payment_failure,SEV4,2026-11-11T08:05:44Z,174,resolved
+INC-00257,Rebuffering above threshold on Android TV (NA),"Monitoring on cdn flagged buffering for about 5,148 users.",cdn,Android TV,NA,buffering,SEV2,2026-11-11T09:15:35Z,5148,resolved
+INC-00258,Rebuffering above threshold on Android (LATAM),Monitoring on cdn flagged buffering for about 598 users.,cdn,Android,LATAM,buffering,SEV3,2026-11-11T19:58:26Z,598,resolved
+INC-00259,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 861 users.,playback-api,Web,EU,playback_failure,SEV3,2026-11-11T20:59:53Z,861,resolved
+INC-00260,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 804 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-11-11T21:44:41Z,804,resolved
+INC-00261,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 370 users.,playback-api,iOS,NA,playback_failure,SEV4,2026-11-11T23:14:13Z,370,resolved
+INC-00262,Rebuffering above threshold on Android (EU),Monitoring on cdn flagged buffering for about 85 users.,cdn,Android,EU,buffering,SEV4,2026-11-12T00:17:45Z,85,resolved
+INC-00263,Crash rate above threshold on Android (EU),"Monitoring on client-app flagged app crash for about 1,095 users.",client-app,Android,EU,app_crash,SEV3,2026-11-12T14:14:39Z,1095,resolved
+INC-00264,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 21,828 users.",client-app,Android,NA,app_crash,SEV2,2026-11-12T23:50:59Z,21828,resolved
+INC-00265,Rebuffering above threshold on Roku (NA),"Monitoring on cdn flagged buffering for about 6,340 users.",cdn,Roku,NA,buffering,SEV2,2026-11-12T23:59:18Z,6340,resolved
+INC-00266,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 23,867 users.",playback-api,Android TV,APAC,playback_failure,SEV1,2026-11-13T08:36:06Z,23867,resolved
+INC-00267,Videos fail to start on Roku (NA),"Monitoring on playback-api flagged playback failure for about 19,304 users.",playback-api,Roku,NA,playback_failure,SEV1,2026-11-14T01:30:30Z,19304,resolved
+INC-00268,Crash rate above threshold on Web (NA),"Monitoring on client-app flagged app crash for about 2,029 users.",client-app,Web,NA,app_crash,SEV3,2026-11-14T04:40:54Z,2029,resolved
+INC-00269,Users cannot sign in on Fire TV (EU),Monitoring on auth flagged login failure for about 726 users.,auth,Fire TV,EU,login_failure,SEV3,2026-11-14T06:16:50Z,726,resolved
+INC-00270,Crash rate above threshold on Fire TV (LATAM),"Monitoring on client-app flagged app crash for about 1,041 users.",client-app,Fire TV,LATAM,app_crash,SEV3,2026-11-14T09:57:50Z,1041,resolved
+INC-00271,Users cannot sign in on Android TV (EU),"Monitoring on auth flagged login failure for about 5,430 users.",auth,Android TV,EU,login_failure,SEV2,2026-11-14T14:13:34Z,5430,resolved
+INC-00272,Users cannot sign in on Android TV (APAC),Monitoring on auth flagged login failure for about 832 users.,auth,Android TV,APAC,login_failure,SEV3,2026-11-14T17:05:41Z,832,resolved
+INC-00273,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 7,198 users.",client-app,Android,NA,app_crash,SEV2,2026-11-14T20:28:17Z,7198,resolved
+INC-00274,Users cannot sign in on Roku (EU),Monitoring on auth flagged login failure for about 656 users.,auth,Roku,EU,login_failure,SEV3,2026-11-15T10:36:05Z,656,resolved
+INC-00275,Rebuffering above threshold on Fire TV (EU),Monitoring on cdn flagged buffering for about 698 users.,cdn,Fire TV,EU,buffering,SEV3,2026-11-15T17:20:42Z,698,resolved
+INC-00276,Users cannot sign in on Android (NA),"Monitoring on auth flagged login failure for about 2,510 users.",auth,Android,NA,login_failure,SEV3,2026-11-16T00:59:37Z,2510,resolved
+INC-00277,Videos fail to start on Roku (NA),Monitoring on playback-api flagged playback failure for about 841 users.,playback-api,Roku,NA,playback_failure,SEV3,2026-11-16T04:13:18Z,841,resolved
+INC-00278,Rebuffering above threshold on Android (LATAM),"Monitoring on cdn flagged buffering for about 2,319 users.",cdn,Android,LATAM,buffering,SEV3,2026-11-16T11:24:12Z,2319,resolved
+INC-00279,Users cannot sign in on Android (NA),Monitoring on auth flagged login failure for about 275 users.,auth,Android,NA,login_failure,SEV4,2026-11-16T13:11:30Z,275,resolved
+INC-00280,Users cannot sign in on Android (NA),Monitoring on auth flagged login failure for about 153 users.,auth,Android,NA,login_failure,SEV4,2026-11-16T13:47:06Z,153,resolved
+INC-00281,Rebuffering above threshold on Web (EU),Monitoring on cdn flagged buffering for about 122 users.,cdn,Web,EU,buffering,SEV4,2026-11-16T16:43:03Z,122,resolved
+INC-00282,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 371 users.,playback-api,iOS,EU,playback_failure,SEV4,2026-11-16T21:55:01Z,371,resolved
+INC-00283,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 105 users.,playback-api,Android TV,NA,playback_failure,SEV4,2026-11-17T11:18:14Z,105,resolved
+INC-00284,Rebuffering above threshold on iOS (APAC),"Monitoring on cdn flagged buffering for about 1,299 users.",cdn,iOS,APAC,buffering,SEV3,2026-11-17T11:38:25Z,1299,resolved
+INC-00285,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 1,935 users.",playback-api,Android,NA,playback_failure,SEV3,2026-11-17T16:03:22Z,1935,resolved
+INC-00286,Videos fail to start on Android (APAC),"Monitoring on playback-api flagged playback failure for about 2,642 users.",playback-api,Android,APAC,playback_failure,SEV3,2026-11-17T20:23:16Z,2642,resolved
+INC-00287,Subscription payments failing on iOS (NA),"Monitoring on billing flagged payment failure for about 2,255 users.",billing,iOS,NA,payment_failure,SEV3,2026-11-17T20:29:13Z,2255,resolved
+INC-00288,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 913 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-11-17T23:30:27Z,913,resolved
+INC-00289,Videos fail to start on Android (LATAM),"Monitoring on playback-api flagged playback failure for about 2,730 users.",playback-api,Android,LATAM,playback_failure,SEV3,2026-11-18T11:03:33Z,2730,resolved
+INC-00290,Videos fail to start on iOS (APAC),Monitoring on playback-api flagged playback failure for about 828 users.,playback-api,iOS,APAC,playback_failure,SEV3,2026-11-18T15:15:08Z,828,resolved
+INC-00291,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 1,526 users.",cdn,Android,NA,buffering,SEV3,2026-11-18T19:54:54Z,1526,resolved
+INC-00292,Crash rate above threshold on Android (EU),Monitoring on client-app flagged app crash for about 125 users.,client-app,Android,EU,app_crash,SEV4,2026-11-18T20:50:10Z,125,resolved
+INC-00293,Crash rate above threshold on iOS (LATAM),"Monitoring on client-app flagged app crash for about 1,731 users.",client-app,iOS,LATAM,app_crash,SEV3,2026-11-19T01:00:01Z,1731,resolved
+INC-00294,Rebuffering above threshold on iOS (EU),"Monitoring on cdn flagged buffering for about 1,149 users.",cdn,iOS,EU,buffering,SEV3,2026-11-19T04:20:07Z,1149,resolved
+INC-00295,Crash rate above threshold on Fire TV (NA),"Monitoring on client-app flagged app crash for about 1,681 users.",client-app,Fire TV,NA,app_crash,SEV3,2026-11-19T11:46:40Z,1681,resolved
+INC-00296,Crash rate above threshold on iOS (APAC),Monitoring on client-app flagged app crash for about 776 users.,client-app,iOS,APAC,app_crash,SEV3,2026-11-19T11:48:10Z,776,resolved
+INC-00297,Crash rate above threshold on iOS (EU),"Monitoring on client-app flagged app crash for about 8,319 users.",client-app,iOS,EU,app_crash,SEV2,2026-11-20T00:52:36Z,8319,resolved
+INC-00298,Rebuffering above threshold on Android (EU),"Monitoring on cdn flagged buffering for about 7,197 users.",cdn,Android,EU,buffering,SEV2,2026-11-20T01:52:26Z,7197,resolved
+INC-00299,Videos fail to start on Roku (EU),Monitoring on playback-api flagged playback failure for about 259 users.,playback-api,Roku,EU,playback_failure,SEV4,2026-11-20T03:07:39Z,259,resolved
+INC-00300,Users cannot sign in on Android TV (NA),Monitoring on auth flagged login failure for about 188 users.,auth,Android TV,NA,login_failure,SEV4,2026-11-20T04:12:12Z,188,resolved
+INC-00301,Rebuffering above threshold on Roku (EU),"Monitoring on cdn flagged buffering for about 1,501 users.",cdn,Roku,EU,buffering,SEV3,2026-11-20T04:42:53Z,1501,resolved
+INC-00302,Videos fail to start on Web (APAC),Monitoring on playback-api flagged playback failure for about 582 users.,playback-api,Web,APAC,playback_failure,SEV3,2026-11-20T09:55:10Z,582,resolved
+INC-00303,Subscription payments failing on Android TV (NA),"Monitoring on billing flagged payment failure for about 1,737 users.",billing,Android TV,NA,payment_failure,SEV3,2026-11-20T10:57:17Z,1737,resolved
+INC-00304,Crash rate above threshold on Android (EU),Monitoring on client-app flagged app crash for about 89 users.,client-app,Android,EU,app_crash,SEV4,2026-11-20T12:00:29Z,89,resolved
+INC-00305,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 1,674 users.",cdn,iOS,NA,buffering,SEV3,2026-11-20T21:12:01Z,1674,resolved
+INC-00306,Crash rate above threshold on iOS (EU),"Monitoring on client-app flagged app crash for about 49,424 users.",client-app,iOS,EU,app_crash,SEV1,2026-11-20T23:55:02Z,49424,resolved
+INC-00307,Subtitles or audio out of sync on Roku (NA),"Monitoring on media-pipeline flagged subtitle audio for about 3,059 users.",media-pipeline,Roku,NA,subtitle_audio,SEV3,2026-11-21T02:23:12Z,3059,resolved
+INC-00308,Rebuffering above threshold on Fire TV (EU),"Monitoring on cdn flagged buffering for about 2,859 users.",cdn,Fire TV,EU,buffering,SEV3,2026-11-21T03:47:03Z,2859,resolved
+INC-00309,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 23,519 users.",playback-api,Android,NA,playback_failure,SEV2,2026-11-21T07:56:19Z,23519,resolved
+INC-00310,Videos fail to start on Fire TV (EU),Monitoring on playback-api flagged playback failure for about 118 users.,playback-api,Fire TV,EU,playback_failure,SEV4,2026-11-21T16:08:45Z,118,resolved
+INC-00311,Rebuffering above threshold on Android (EU),"Monitoring on cdn flagged buffering for about 1,253 users.",cdn,Android,EU,buffering,SEV3,2026-11-21T17:06:17Z,1253,resolved
+INC-00312,Subtitles or audio out of sync on Web (EU),"Monitoring on media-pipeline flagged subtitle audio for about 2,459 users.",media-pipeline,Web,EU,subtitle_audio,SEV3,2026-11-21T19:52:48Z,2459,resolved
+INC-00313,Subtitles or audio out of sync on Roku (NA),"Monitoring on media-pipeline flagged subtitle audio for about 6,839 users.",media-pipeline,Roku,NA,subtitle_audio,SEV2,2026-11-21T22:55:46Z,6839,resolved
+INC-00314,Subscription payments failing on iOS (APAC),Monitoring on billing flagged payment failure for about 219 users.,billing,iOS,APAC,payment_failure,SEV4,2026-11-22T04:40:33Z,219,resolved
+INC-00315,Videos fail to start on Fire TV (NA),Monitoring on playback-api flagged playback failure for about 108 users.,playback-api,Fire TV,NA,playback_failure,SEV4,2026-11-22T06:48:17Z,108,resolved
+INC-00316,Rebuffering above threshold on Fire TV (NA),Monitoring on cdn flagged buffering for about 141 users.,cdn,Fire TV,NA,buffering,SEV4,2026-11-22T09:58:33Z,141,resolved
+INC-00317,Users cannot sign in on Roku (APAC),Monitoring on auth flagged login failure for about 147 users.,auth,Roku,APAC,login_failure,SEV4,2026-11-22T10:58:31Z,147,resolved
+INC-00318,Videos fail to start on iOS (LATAM),"Monitoring on playback-api flagged playback failure for about 3,518 users.",playback-api,iOS,LATAM,playback_failure,SEV3,2026-11-22T13:50:17Z,3518,resolved
+INC-00319,Users cannot sign in on Android (NA),"Monitoring on auth flagged login failure for about 2,474 users.",auth,Android,NA,login_failure,SEV3,2026-11-22T15:42:34Z,2474,resolved
+INC-00320,Crash rate above threshold on Fire TV (NA),Monitoring on client-app flagged app crash for about 230 users.,client-app,Fire TV,NA,app_crash,SEV4,2026-11-22T22:53:15Z,230,resolved
+INC-00321,Subscription payments failing on iOS (NA),Monitoring on billing flagged payment failure for about 198 users.,billing,iOS,NA,payment_failure,SEV4,2026-11-23T16:50:10Z,198,resolved
+INC-00322,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 2,535 users.",client-app,Android,NA,app_crash,SEV3,2026-11-23T18:44:09Z,2535,resolved
+INC-00323,Subtitles or audio out of sync on Android (NA),Monitoring on media-pipeline flagged subtitle audio for about 200 users.,media-pipeline,Android,NA,subtitle_audio,SEV4,2026-11-23T20:57:22Z,200,resolved
+INC-00324,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 135 users.,playback-api,Android,NA,playback_failure,SEV4,2026-11-24T00:41:44Z,135,resolved
+INC-00325,Crash rate above threshold on Web (EU),Monitoring on client-app flagged app crash for about 143 users.,client-app,Web,EU,app_crash,SEV4,2026-11-24T02:30:28Z,143,resolved
+INC-00326,Videos fail to start on Fire TV (EU),Monitoring on playback-api flagged playback failure for about 88 users.,playback-api,Fire TV,EU,playback_failure,SEV4,2026-11-24T06:34:02Z,88,resolved
+INC-00327,Rebuffering above threshold on iOS (LATAM),"Monitoring on cdn flagged buffering for about 1,198 users.",cdn,iOS,LATAM,buffering,SEV3,2026-11-24T08:09:07Z,1198,resolved
+INC-00328,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 97 users.,playback-api,iOS,EU,playback_failure,SEV4,2026-11-24T08:30:45Z,97,resolved
+INC-00329,Rebuffering above threshold on Android (APAC),Monitoring on cdn flagged buffering for about 92 users.,cdn,Android,APAC,buffering,SEV4,2026-11-24T12:05:42Z,92,resolved
+INC-00330,Subtitles or audio out of sync on Roku (APAC),Monitoring on media-pipeline flagged subtitle audio for about 298 users.,media-pipeline,Roku,APAC,subtitle_audio,SEV4,2026-11-24T19:24:24Z,298,resolved
+INC-00331,Subtitles or audio out of sync on Fire TV (NA),Monitoring on media-pipeline flagged subtitle audio for about 112 users.,media-pipeline,Fire TV,NA,subtitle_audio,SEV4,2026-11-24T21:40:37Z,112,resolved
+INC-00332,Subtitles or audio out of sync on iOS (EU),Monitoring on media-pipeline flagged subtitle audio for about 703 users.,media-pipeline,iOS,EU,subtitle_audio,SEV4,2026-11-24T21:58:02Z,703,resolved
+INC-00333,Users cannot sign in on Android (APAC),"Monitoring on auth flagged login failure for about 9,270 users.",auth,Android,APAC,login_failure,SEV2,2026-11-25T00:50:36Z,9270,resolved
+INC-00334,Subtitles or audio out of sync on Roku (NA),Monitoring on media-pipeline flagged subtitle audio for about 218 users.,media-pipeline,Roku,NA,subtitle_audio,SEV4,2026-11-25T05:21:19Z,218,resolved
+INC-00335,Crash rate above threshold on Android (APAC),"Monitoring on client-app flagged app crash for about 3,235 users.",client-app,Android,APAC,app_crash,SEV3,2026-11-25T06:09:28Z,3235,resolved
+INC-00336,Users cannot sign in on Web (NA),"Monitoring on auth flagged login failure for about 1,759 users.",auth,Web,NA,login_failure,SEV3,2026-11-25T11:59:16Z,1759,resolved
+INC-00337,Videos fail to start on iOS (APAC),"Monitoring on playback-api flagged playback failure for about 22,743 users.",playback-api,iOS,APAC,playback_failure,SEV2,2026-11-25T13:18:54Z,22743,resolved
+INC-00338,Rebuffering above threshold on Android TV (APAC),"Monitoring on cdn flagged buffering for about 1,826 users.",cdn,Android TV,APAC,buffering,SEV3,2026-11-25T20:09:29Z,1826,resolved
+INC-00339,Subtitles or audio out of sync on Android (LATAM),"Monitoring on media-pipeline flagged subtitle audio for about 60,448 users.",media-pipeline,Android,LATAM,subtitle_audio,SEV1,2026-11-26T04:24:19Z,60448,resolved
+INC-00340,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 1,079 users.",cdn,Android,NA,buffering,SEV3,2026-11-26T06:19:17Z,1079,resolved
+INC-00341,Users cannot sign in on Android TV (NA),Monitoring on auth flagged login failure for about 218 users.,auth,Android TV,NA,login_failure,SEV4,2026-11-26T15:04:33Z,218,resolved
+INC-00342,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 6,835 users.",cdn,iOS,NA,buffering,SEV2,2026-11-26T21:22:24Z,6835,resolved
+INC-00343,Videos fail to start on Roku (EU),Monitoring on playback-api flagged playback failure for about 548 users.,playback-api,Roku,EU,playback_failure,SEV3,2026-11-27T01:26:33Z,548,resolved
+INC-00344,Crash rate above threshold on Android (LATAM),Monitoring on client-app flagged app crash for about 444 users.,client-app,Android,LATAM,app_crash,SEV4,2026-11-27T02:56:49Z,444,resolved
+INC-00345,Crash rate above threshold on Android TV (LATAM),"Monitoring on client-app flagged app crash for about 1,005 users.",client-app,Android TV,LATAM,app_crash,SEV3,2026-11-27T06:47:04Z,1005,resolved
+INC-00346,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 9,168 users.",playback-api,Web,NA,playback_failure,SEV2,2026-11-27T07:19:47Z,9168,resolved
+INC-00347,Subscription payments failing on Web (NA),Monitoring on billing flagged payment failure for about 154 users.,billing,Web,NA,payment_failure,SEV4,2026-11-27T15:29:00Z,154,resolved
+INC-00348,Subtitles or audio out of sync on iOS (NA),Monitoring on media-pipeline flagged subtitle audio for about 143 users.,media-pipeline,iOS,NA,subtitle_audio,SEV4,2026-11-27T21:59:42Z,143,resolved
+INC-00349,Rebuffering above threshold on Android TV (APAC),"Monitoring on cdn flagged buffering for about 1,881 users.",cdn,Android TV,APAC,buffering,SEV3,2026-11-28T17:27:01Z,1881,resolved
+INC-00350,Videos fail to start on Roku (EU),Monitoring on playback-api flagged playback failure for about 93 users.,playback-api,Roku,EU,playback_failure,SEV4,2026-11-28T23:53:22Z,93,resolved
+INC-00351,Users cannot sign in on iOS (EU),Monitoring on auth flagged login failure for about 887 users.,auth,iOS,EU,login_failure,SEV3,2026-11-29T09:03:28Z,887,resolved
+INC-00352,Videos fail to start on Fire TV (LATAM),Monitoring on playback-api flagged playback failure for about 458 users.,playback-api,Fire TV,LATAM,playback_failure,SEV4,2026-11-29T09:17:04Z,458,resolved
+INC-00353,Subtitles or audio out of sync on Android TV (NA),"Monitoring on media-pipeline flagged subtitle audio for about 6,382 users.",media-pipeline,Android TV,NA,subtitle_audio,SEV2,2026-11-29T11:38:27Z,6382,resolved
+INC-00354,Users cannot sign in on Android (EU),"Monitoring on auth flagged login failure for about 1,059 users.",auth,Android,EU,login_failure,SEV3,2026-11-29T14:49:33Z,1059,resolved
+INC-00355,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 121 users.,playback-api,iOS,NA,playback_failure,SEV4,2026-11-29T23:58:24Z,121,resolved
+INC-00356,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 984 users.,playback-api,Android,NA,playback_failure,SEV3,2026-11-30T02:35:50Z,984,resolved
+INC-00357,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 103 users.,playback-api,iOS,NA,playback_failure,SEV4,2026-11-30T12:37:16Z,103,resolved
+INC-00358,Crash rate above threshold on Fire TV (APAC),Monitoring on client-app flagged app crash for about 247 users.,client-app,Fire TV,APAC,app_crash,SEV4,2026-11-30T18:34:02Z,247,resolved
+INC-00359,Rebuffering above threshold on Roku (NA),Monitoring on cdn flagged buffering for about 112 users.,cdn,Roku,NA,buffering,SEV4,2026-12-01T05:28:17Z,112,resolved
+INC-00360,Crash rate above threshold on Roku (EU),Monitoring on client-app flagged app crash for about 222 users.,client-app,Roku,EU,app_crash,SEV4,2026-12-01T09:05:39Z,222,resolved
+INC-00361,Users cannot sign in on Web (NA),"Monitoring on auth flagged login failure for about 3,989 users.",auth,Web,NA,login_failure,SEV3,2026-12-01T12:12:52Z,3989,resolved
+INC-00362,Videos fail to start on Android (EU),"Monitoring on playback-api flagged playback failure for about 3,525 users.",playback-api,Android,EU,playback_failure,SEV3,2026-12-02T02:40:37Z,3525,resolved
+INC-00363,Subtitles or audio out of sync on Android (LATAM),Monitoring on media-pipeline flagged subtitle audio for about 816 users.,media-pipeline,Android,LATAM,subtitle_audio,SEV3,2026-12-02T02:57:35Z,816,resolved
+INC-00364,Users cannot sign in on Roku (NA),Monitoring on auth flagged login failure for about 91 users.,auth,Roku,NA,login_failure,SEV4,2026-12-02T11:21:45Z,91,resolved
+INC-00365,Crash rate above threshold on iOS (EU),Monitoring on client-app flagged app crash for about 292 users.,client-app,iOS,EU,app_crash,SEV4,2026-12-03T00:29:14Z,292,resolved
+INC-00366,Videos fail to start on Android (NA),"Monitoring on playback-api flagged playback failure for about 2,812 users.",playback-api,Android,NA,playback_failure,SEV3,2026-12-03T01:51:44Z,2812,resolved
+INC-00367,Crash rate above threshold on Android TV (NA),"Monitoring on client-app flagged app crash for about 7,417 users.",client-app,Android TV,NA,app_crash,SEV2,2026-12-03T07:38:43Z,7417,resolved
+INC-00368,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 138 users.,playback-api,iOS,NA,playback_failure,SEV4,2026-12-03T20:19:24Z,138,resolved
+INC-00369,Users cannot sign in on Web (NA),"Monitoring on auth flagged login failure for about 8,574 users.",auth,Web,NA,login_failure,SEV2,2026-12-03T22:35:00Z,8574,resolved
+INC-00370,Rebuffering above threshold on Web (NA),"Monitoring on cdn flagged buffering for about 1,732 users.",cdn,Web,NA,buffering,SEV3,2026-12-04T02:55:59Z,1732,resolved
+INC-00371,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 4,551 users.",cdn,iOS,NA,buffering,SEV2,2026-12-04T17:22:12Z,4551,resolved
+INC-00372,Users cannot sign in on Android (NA),Monitoring on auth flagged login failure for about 465 users.,auth,Android,NA,login_failure,SEV3,2026-12-04T19:20:43Z,465,resolved
+INC-00373,Crash rate above threshold on Web (EU),Monitoring on client-app flagged app crash for about 59 users.,client-app,Web,EU,app_crash,SEV4,2026-12-05T12:36:47Z,59,resolved
+INC-00374,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 60,179 users.",cdn,iOS,NA,buffering,SEV1,2026-12-05T14:05:50Z,60179,resolved
+INC-00375,Videos fail to start on Android (LATAM),Monitoring on playback-api flagged playback failure for about 151 users.,playback-api,Android,LATAM,playback_failure,SEV4,2026-12-05T15:42:39Z,151,resolved
+INC-00376,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 532 users.,playback-api,iOS,NA,playback_failure,SEV3,2026-12-06T01:58:36Z,532,resolved
+INC-00377,Rebuffering above threshold on Android (EU),"Monitoring on cdn flagged buffering for about 3,926 users.",cdn,Android,EU,buffering,SEV3,2026-12-06T04:27:20Z,3926,resolved
+INC-00378,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 783 users.,playback-api,Android,NA,playback_failure,SEV3,2026-12-06T09:13:04Z,783,resolved
+INC-00379,Users cannot sign in on Android (EU),"Monitoring on auth flagged login failure for about 14,941 users.",auth,Android,EU,login_failure,SEV2,2026-12-06T15:02:59Z,14941,resolved
+INC-00380,Rebuffering above threshold on Fire TV (EU),Monitoring on cdn flagged buffering for about 122 users.,cdn,Fire TV,EU,buffering,SEV4,2026-12-06T16:33:24Z,122,resolved
+INC-00381,Videos fail to start on Web (EU),Monitoring on playback-api flagged playback failure for about 99 users.,playback-api,Web,EU,playback_failure,SEV4,2026-12-06T20:24:11Z,99,resolved
+INC-00382,Users cannot sign in on Android TV (LATAM),Monitoring on auth flagged login failure for about 138 users.,auth,Android TV,LATAM,login_failure,SEV4,2026-12-06T22:17:54Z,138,resolved
+INC-00383,Rebuffering above threshold on iOS (NA),"Monitoring on cdn flagged buffering for about 8,790 users.",cdn,iOS,NA,buffering,SEV2,2026-12-07T00:36:02Z,8790,resolved
+INC-00384,Videos fail to start on Android (APAC),"Monitoring on playback-api flagged playback failure for about 1,772 users.",playback-api,Android,APAC,playback_failure,SEV3,2026-12-07T04:59:18Z,1772,resolved
+INC-00385,Rebuffering above threshold on Android (NA),"Monitoring on cdn flagged buffering for about 1,420 users.",cdn,Android,NA,buffering,SEV3,2026-12-07T12:42:18Z,1420,resolved
+INC-00386,Videos fail to start on iOS (NA),"Monitoring on playback-api flagged playback failure for about 1,784 users.",playback-api,iOS,NA,playback_failure,SEV3,2026-12-07T14:57:07Z,1784,resolved
+INC-00387,Rebuffering above threshold on Web (EU),Monitoring on cdn flagged buffering for about 43 users.,cdn,Web,EU,buffering,SEV4,2026-12-07T16:43:46Z,43,resolved
+INC-00388,Videos fail to start on iOS (LATAM),Monitoring on playback-api flagged playback failure for about 85 users.,playback-api,iOS,LATAM,playback_failure,SEV4,2026-12-07T17:26:28Z,85,resolved
+INC-00389,Crash rate above threshold on Android TV (EU),"Monitoring on client-app flagged app crash for about 1,070 users.",client-app,Android TV,EU,app_crash,SEV3,2026-12-08T00:18:44Z,1070,resolved
+INC-00390,Rebuffering above threshold on Android TV (EU),"Monitoring on cdn flagged buffering for about 1,877 users.",cdn,Android TV,EU,buffering,SEV3,2026-12-08T08:04:31Z,1877,resolved
+INC-00391,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,626 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-09T00:36:02Z,1626,resolved
+INC-00392,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,113 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-09T01:53:17Z,1113,resolved
+INC-00393,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 1,240 users.",playback-api,Android TV,LATAM,playback_failure,SEV3,2026-12-09T02:03:00Z,1240,resolved
+INC-00394,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 37,468 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-09T02:52:30Z,37468,resolved
+INC-00395,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 4,292 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-09T03:40:49Z,4292,resolved
+INC-00396,Crash rate above threshold on Web (APAC),Monitoring on client-app flagged app crash for about 133 users.,client-app,Web,APAC,app_crash,SEV4,2026-12-09T05:55:31Z,133,resolved
+INC-00397,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 14,303 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-09T06:39:29Z,14303,resolved
+INC-00398,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 4,344 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-09T06:40:00Z,4344,resolved
+INC-00399,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 780 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-12-09T06:50:30Z,780,resolved
+INC-00400,Subtitles or audio out of sync on Android (NA),"Monitoring on media-pipeline flagged subtitle audio for about 37,117 users.",media-pipeline,Android,NA,subtitle_audio,SEV1,2026-12-09T08:21:02Z,37117,resolved
+INC-00401,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 15,382 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-09T09:13:26Z,15382,resolved
+INC-00402,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 40,926 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-09T10:50:43Z,40926,resolved
+INC-00403,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 35,220 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-09T12:49:19Z,35220,resolved
+INC-00404,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 10,286 users.",playback-api,Android TV,APAC,playback_failure,SEV2,2026-12-09T13:23:25Z,10286,resolved
+INC-00405,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 4,123 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-09T13:32:13Z,4123,resolved
+INC-00406,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 150 users.,cdn,Android,NA,buffering,SEV4,2026-12-09T15:08:49Z,150,resolved
+INC-00407,Videos fail to start on iOS (EU),Monitoring on playback-api flagged playback failure for about 175 users.,playback-api,iOS,EU,playback_failure,SEV4,2026-12-09T15:26:58Z,175,resolved
+INC-00408,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 38,379 users.",playback-api,Android TV,LATAM,playback_failure,SEV1,2026-12-09T16:27:54Z,38379,resolved
+INC-00409,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 13,598 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-09T16:30:40Z,13598,resolved
+INC-00410,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 32,310 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-09T18:46:36Z,32310,resolved
+INC-00411,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 16,326 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-09T19:01:41Z,16326,resolved
+INC-00412,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 8,044 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-09T19:06:29Z,8044,resolved
+INC-00413,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 90,420 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-09T19:25:25Z,90420,resolved
+INC-00414,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 8,253 users.",playback-api,Android TV,APAC,playback_failure,SEV2,2026-12-09T19:58:33Z,8253,resolved
+INC-00415,Subtitles or audio out of sync on iOS (EU),"Monitoring on media-pipeline flagged subtitle audio for about 1,914 users.",media-pipeline,iOS,EU,subtitle_audio,SEV3,2026-12-09T20:17:11Z,1914,resolved
+INC-00416,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 3,872 users.",playback-api,Android TV,LATAM,playback_failure,SEV3,2026-12-09T21:43:14Z,3872,resolved
+INC-00417,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 113,457 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-09T23:21:21Z,113457,resolved
+INC-00418,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,733 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-09T23:26:16Z,1733,resolved
+INC-00419,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 1,055 users.",playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-10T00:00:46Z,1055,resolved
+INC-00420,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 15,175 users.",playback-api,Android TV,APAC,playback_failure,SEV2,2026-12-10T00:49:57Z,15175,resolved
+INC-00421,Videos fail to start on Android TV (APAC),Monitoring on playback-api flagged playback failure for about 769 users.,playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-10T01:26:34Z,769,resolved
+INC-00422,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,723 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-10T01:48:25Z,1723,resolved
+INC-00423,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 6,506 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-10T01:53:45Z,6506,resolved
+INC-00424,Subtitles or audio out of sync on Web (NA),Monitoring on media-pipeline flagged subtitle audio for about 143 users.,media-pipeline,Web,NA,subtitle_audio,SEV4,2026-12-10T03:41:27Z,143,resolved
+INC-00425,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 361 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-12-10T03:45:18Z,361,resolved
+INC-00426,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 6,524 users.",playback-api,Android TV,APAC,playback_failure,SEV2,2026-12-10T05:10:13Z,6524,resolved
+INC-00427,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 2,304 users.",playback-api,Android TV,LATAM,playback_failure,SEV3,2026-12-10T06:41:50Z,2304,resolved
+INC-00428,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 15,439 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-12-10T10:36:08Z,15439,resolved
+INC-00429,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 8,128 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-10T11:04:56Z,8128,resolved
+INC-00430,Subtitles or audio out of sync on Android (NA),"Monitoring on media-pipeline flagged subtitle audio for about 5,217 users.",media-pipeline,Android,NA,subtitle_audio,SEV2,2026-12-10T11:19:53Z,5217,resolved
+INC-00431,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 13,776 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-10T12:48:27Z,13776,resolved
+INC-00432,Videos fail to start on Android TV (APAC),Monitoring on playback-api flagged playback failure for about 937 users.,playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-10T14:18:04Z,937,resolved
+INC-00433,Rebuffering above threshold on Fire TV (EU),Monitoring on cdn flagged buffering for about 180 users.,cdn,Fire TV,EU,buffering,SEV4,2026-12-10T14:36:20Z,180,resolved
+INC-00434,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 27,147 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-10T17:10:19Z,27147,resolved
+INC-00435,Videos fail to start on Android TV (APAC),Monitoring on playback-api flagged playback failure for about 325 users.,playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-10T18:19:07Z,325,resolved
+INC-00436,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 4,454 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-12-10T18:45:17Z,4454,resolved
+INC-00437,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 8,456 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-10T19:51:11Z,8456,resolved
+INC-00438,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,608 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-10T20:21:37Z,1608,resolved
+INC-00439,Crash rate above threshold on iOS (APAC),Monitoring on client-app flagged app crash for about 629 users.,client-app,iOS,APAC,app_crash,SEV3,2026-12-10T21:28:47Z,629,resolved
+INC-00440,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 7,683 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-11T01:12:02Z,7683,resolved
+INC-00441,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 4,743 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T01:38:25Z,4743,resolved
+INC-00442,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 43,350 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-11T03:17:54Z,43350,resolved
+INC-00443,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 73,450 users.",playback-api,Android TV,LATAM,playback_failure,SEV1,2026-12-11T04:08:59Z,73450,resolved
+INC-00444,Subscription payments failing on Android (NA),Monitoring on billing flagged payment failure for about 912 users.,billing,Android,NA,payment_failure,SEV3,2026-12-11T06:39:46Z,912,resolved
+INC-00445,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 6,473 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T07:08:35Z,6473,resolved
+INC-00446,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 12,540 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T07:35:04Z,12540,resolved
+INC-00447,Crash rate above threshold on Android TV (NA),"Monitoring on client-app flagged app crash for about 12,170 users.",client-app,Android TV,NA,app_crash,SEV2,2026-12-11T08:24:58Z,12170,resolved
+INC-00448,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 32,650 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-11T11:35:44Z,32650,resolved
+INC-00449,Videos fail to start on Android (APAC),Monitoring on playback-api flagged playback failure for about 258 users.,playback-api,Android,APAC,playback_failure,SEV4,2026-12-11T12:30:58Z,258,resolved
+INC-00450,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 3,520 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-11T14:02:24Z,3520,resolved
+INC-00451,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 215 users.,playback-api,Web,NA,playback_failure,SEV4,2026-12-11T14:17:02Z,215,resolved
+INC-00452,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 23,900 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T14:24:21Z,23900,resolved
+INC-00453,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,338 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-11T15:01:57Z,1338,resolved
+INC-00454,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 34,433 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-11T15:48:43Z,34433,resolved
+INC-00455,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 36,082 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-11T17:15:32Z,36082,resolved
+INC-00456,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 7,645 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-12-11T17:50:06Z,7645,resolved
+INC-00457,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 25,894 users.",playback-api,Android TV,LATAM,playback_failure,SEV1,2026-12-11T17:54:17Z,25894,resolved
+INC-00458,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 17,011 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T18:29:17Z,17011,resolved
+INC-00459,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,152 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-11T18:31:09Z,1152,resolved
+INC-00460,Videos fail to start on Android (LATAM),Monitoring on playback-api flagged playback failure for about 63 users.,playback-api,Android,LATAM,playback_failure,SEV4,2026-12-11T21:27:11Z,63,resolved
+INC-00461,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 4,884 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-11T21:31:35Z,4884,resolved
+INC-00462,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 41,336 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-12T01:25:44Z,41336,resolved
+INC-00463,Videos fail to start on Android (LATAM),Monitoring on playback-api flagged playback failure for about 161 users.,playback-api,Android,LATAM,playback_failure,SEV4,2026-12-12T01:48:43Z,161,resolved
+INC-00464,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 13,292 users.",playback-api,Android TV,NA,playback_failure,SEV2,2026-12-12T02:05:23Z,13292,resolved
+INC-00465,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 43,838 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-12T02:50:28Z,43838,resolved
+INC-00466,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 33,181 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-12T03:49:07Z,33181,resolved
+INC-00467,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 15,555 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-12-12T05:45:18Z,15555,resolved
+INC-00468,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 70,641 users.",playback-api,Android TV,LATAM,playback_failure,SEV1,2026-12-12T06:48:50Z,70641,resolved
+INC-00469,Videos fail to start on Android TV (LATAM),Monitoring on playback-api flagged playback failure for about 529 users.,playback-api,Android TV,LATAM,playback_failure,SEV3,2026-12-12T07:46:48Z,529,resolved
+INC-00470,Videos fail to start on Web (LATAM),"Monitoring on playback-api flagged playback failure for about 26,842 users.",playback-api,Web,LATAM,playback_failure,SEV1,2026-12-12T07:51:10Z,26842,resolved
+INC-00471,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 53,008 users.",playback-api,Android TV,NA,playback_failure,SEV1,2026-12-12T07:58:05Z,53008,resolved
+INC-00472,Videos fail to start on Web (NA),Monitoring on playback-api flagged playback failure for about 101 users.,playback-api,Web,NA,playback_failure,SEV4,2026-12-12T09:09:59Z,101,resolved
+INC-00473,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,703 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-12T09:34:40Z,1703,resolved
+INC-00474,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,278 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-12T11:58:50Z,1278,resolved
+INC-00475,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 35,948 users.",playback-api,Android TV,APAC,playback_failure,SEV1,2026-12-12T13:45:06Z,35948,resolved
+INC-00476,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 22,567 users.",playback-api,Android TV,LATAM,playback_failure,SEV1,2026-12-12T15:52:28Z,22567,resolved
+INC-00477,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 2,908 users.",playback-api,Android TV,LATAM,playback_failure,SEV3,2026-12-12T16:41:28Z,2908,resolved
+INC-00478,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 659 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-12-12T17:22:36Z,659,resolved
+INC-00479,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 26,932 users.",playback-api,Android TV,EU,playback_failure,SEV1,2026-12-12T18:02:15Z,26932,resolved
+INC-00480,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 40,149 users.",playback-api,Android TV,APAC,playback_failure,SEV1,2026-12-12T18:23:21Z,40149,resolved
+INC-00481,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 64,723 users.",playback-api,Android TV,APAC,playback_failure,SEV1,2026-12-12T18:45:02Z,64723,resolved
+INC-00482,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 1,173 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-12T19:04:32Z,1173,resolved
+INC-00483,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 1,295 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-12T20:17:00Z,1295,resolved
+INC-00484,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 2,141 users.",playback-api,Android TV,EU,playback_failure,SEV3,2026-12-12T20:18:07Z,2141,resolved
+INC-00485,Videos fail to start on Android TV (LATAM),"Monitoring on playback-api flagged playback failure for about 3,383 users.",playback-api,Android TV,LATAM,playback_failure,SEV2,2026-12-12T21:24:40Z,3383,resolved
+INC-00486,Videos fail to start on Android TV (NA),"Monitoring on playback-api flagged playback failure for about 2,256 users.",playback-api,Android TV,NA,playback_failure,SEV3,2026-12-12T22:44:30Z,2256,resolved
+INC-00487,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 1,208 users.",playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-12T23:45:30Z,1208,resolved
+INC-00488,Users cannot sign in on iOS (APAC),Monitoring on auth flagged login failure for about 109 users.,auth,iOS,APAC,login_failure,SEV4,2026-12-13T00:28:24Z,109,resolved
+INC-00489,Users cannot sign in on Android TV (EU),Monitoring on auth flagged login failure for about 939 users.,auth,Android TV,EU,login_failure,SEV3,2026-12-13T00:55:46Z,939,resolved
+INC-00490,Users cannot sign in on Roku (NA),"Monitoring on auth flagged login failure for about 2,862 users.",auth,Roku,NA,login_failure,SEV3,2026-12-13T00:57:12Z,2862,resolved
+INC-00491,Videos fail to start on Android TV (APAC),"Monitoring on playback-api flagged playback failure for about 1,023 users.",playback-api,Android TV,APAC,playback_failure,SEV3,2026-12-13T07:01:36Z,1023,resolved
+INC-00492,Subtitles or audio out of sync on Android TV (NA),Monitoring on media-pipeline flagged subtitle audio for about 199 users.,media-pipeline,Android TV,NA,subtitle_audio,SEV4,2026-12-13T14:24:44Z,199,resolved
+INC-00493,Rebuffering above threshold on Android TV (NA),"Monitoring on cdn flagged buffering for about 24,053 users.",cdn,Android TV,NA,buffering,SEV2,2026-12-13T18:12:21Z,24053,resolved
+INC-00494,Rebuffering above threshold on Android TV (EU),"Monitoring on cdn flagged buffering for about 2,470 users.",cdn,Android TV,EU,buffering,SEV3,2026-12-13T20:12:17Z,2470,resolved
+INC-00495,Videos fail to start on Android (APAC),Monitoring on playback-api flagged playback failure for about 124 users.,playback-api,Android,APAC,playback_failure,SEV4,2026-12-14T05:24:03Z,124,resolved
+INC-00496,Videos fail to start on Android (EU),Monitoring on playback-api flagged playback failure for about 703 users.,playback-api,Android,EU,playback_failure,SEV3,2026-12-14T14:42:25Z,703,resolved
+INC-00497,Rebuffering above threshold on Android (EU),Monitoring on cdn flagged buffering for about 273 users.,cdn,Android,EU,buffering,SEV4,2026-12-14T16:30:18Z,273,resolved
+INC-00498,Videos fail to start on Roku (NA),Monitoring on playback-api flagged playback failure for about 69 users.,playback-api,Roku,NA,playback_failure,SEV4,2026-12-14T18:02:08Z,69,resolved
+INC-00499,Rebuffering above threshold on Android (EU),Monitoring on cdn flagged buffering for about 155 users.,cdn,Android,EU,buffering,SEV4,2026-12-14T23:19:38Z,155,resolved
+INC-00500,Users cannot sign in on Roku (LATAM),Monitoring on auth flagged login failure for about 136 users.,auth,Roku,LATAM,login_failure,SEV4,2026-12-15T10:34:01Z,136,resolved
+INC-00501,Subtitles or audio out of sync on iOS (EU),Monitoring on media-pipeline flagged subtitle audio for about 187 users.,media-pipeline,iOS,EU,subtitle_audio,SEV4,2026-12-15T12:45:36Z,187,resolved
+INC-00502,Subtitles or audio out of sync on Fire TV (EU),Monitoring on media-pipeline flagged subtitle audio for about 153 users.,media-pipeline,Fire TV,EU,subtitle_audio,SEV4,2026-12-16T04:56:57Z,153,acknowledged
+INC-00503,Subtitles or audio out of sync on Roku (NA),"Monitoring on media-pipeline flagged subtitle audio for about 9,982 users.",media-pipeline,Roku,NA,subtitle_audio,SEV2,2026-12-16T10:56:45Z,9982,resolved
+INC-00504,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 921 users.,cdn,iOS,NA,buffering,SEV3,2026-12-17T04:23:33Z,921,resolved
+INC-00505,Rebuffering above threshold on Android (NA),Monitoring on cdn flagged buffering for about 301 users.,cdn,Android,NA,buffering,SEV4,2026-12-17T05:41:10Z,301,resolved
+INC-00506,Subscription payments failing on Android (NA),Monitoring on billing flagged payment failure for about 108 users.,billing,Android,NA,payment_failure,SEV4,2026-12-17T09:43:35Z,108,resolved
+INC-00507,Crash rate above threshold on Web (EU),Monitoring on client-app flagged app crash for about 292 users.,client-app,Web,EU,app_crash,SEV4,2026-12-17T11:42:19Z,292,resolved
+INC-00508,Videos fail to start on Android TV (EU),"Monitoring on playback-api flagged playback failure for about 10,690 users.",playback-api,Android TV,EU,playback_failure,SEV2,2026-12-17T18:52:41Z,10690,resolved
+INC-00509,Users cannot sign in on Fire TV (EU),Monitoring on auth flagged login failure for about 507 users.,auth,Fire TV,EU,login_failure,SEV3,2026-12-18T00:07:19Z,507,resolved
+INC-00510,Crash rate above threshold on Android (APAC),Monitoring on client-app flagged app crash for about 148 users.,client-app,Android,APAC,app_crash,SEV4,2026-12-18T07:48:29Z,148,acknowledged
+INC-00511,Rebuffering above threshold on iOS (NA),Monitoring on cdn flagged buffering for about 118 users.,cdn,iOS,NA,buffering,SEV4,2026-12-18T12:18:51Z,118,resolved
+INC-00512,Crash rate above threshold on Android (NA),"Monitoring on client-app flagged app crash for about 1,153 users.",client-app,Android,NA,app_crash,SEV3,2026-12-18T14:28:01Z,1153,resolved
+INC-00513,Videos fail to start on Roku (NA),"Monitoring on playback-api flagged playback failure for about 67,742 users.",playback-api,Roku,NA,playback_failure,SEV1,2026-12-18T17:23:03Z,67742,acknowledged
+INC-00514,Subtitles or audio out of sync on Fire TV (NA),"Monitoring on media-pipeline flagged subtitle audio for about 3,071 users.",media-pipeline,Fire TV,NA,subtitle_audio,SEV3,2026-12-19T03:11:48Z,3071,acknowledged
+INC-00515,Videos fail to start on Roku (LATAM),Monitoring on playback-api flagged playback failure for about 169 users.,playback-api,Roku,LATAM,playback_failure,SEV4,2026-12-19T03:50:51Z,169,resolved
+INC-00516,Rebuffering above threshold on Android TV (EU),"Monitoring on cdn flagged buffering for about 1,504 users.",cdn,Android TV,EU,buffering,SEV3,2026-12-19T05:19:25Z,1504,resolved
+INC-00517,Crash rate above threshold on iOS (NA),Monitoring on client-app flagged app crash for about 220 users.,client-app,iOS,NA,app_crash,SEV4,2026-12-19T06:44:49Z,220,resolved
+INC-00518,Videos fail to start on Android TV (EU),Monitoring on playback-api flagged playback failure for about 843 users.,playback-api,Android TV,EU,playback_failure,SEV3,2026-12-19T07:32:17Z,843,acknowledged
+INC-00519,Subtitles or audio out of sync on Android (EU),Monitoring on media-pipeline flagged subtitle audio for about 173 users.,media-pipeline,Android,EU,subtitle_audio,SEV4,2026-12-19T15:04:36Z,173,acknowledged
+INC-00520,Videos fail to start on Android TV (NA),Monitoring on playback-api flagged playback failure for about 495 users.,playback-api,Android TV,NA,playback_failure,SEV3,2026-12-19T21:56:27Z,495,resolved
+INC-00521,Users cannot sign in on Android TV (NA),Monitoring on auth flagged login failure for about 120 users.,auth,Android TV,NA,login_failure,SEV4,2026-12-19T23:26:13Z,120,resolved
+INC-00522,Videos fail to start on Android (NA),Monitoring on playback-api flagged playback failure for about 531 users.,playback-api,Android,NA,playback_failure,SEV4,2026-12-20T14:45:53Z,531,resolved
+INC-00523,Videos fail to start on Fire TV (EU),Monitoring on playback-api flagged playback failure for about 204 users.,playback-api,Fire TV,EU,playback_failure,SEV4,2026-12-20T23:24:02Z,204,acknowledged
+INC-00524,Rebuffering above threshold on Android (APAC),Monitoring on cdn flagged buffering for about 236 users.,cdn,Android,APAC,buffering,SEV4,2026-12-21T00:37:03Z,236,open
+INC-00525,Videos fail to start on iOS (APAC),"Monitoring on playback-api flagged playback failure for about 1,178 users.",playback-api,iOS,APAC,playback_failure,SEV3,2026-12-21T05:31:11Z,1178,open
+INC-00526,Subtitles or audio out of sync on Fire TV (NA),Monitoring on media-pipeline flagged subtitle audio for about 147 users.,media-pipeline,Fire TV,NA,subtitle_audio,SEV4,2026-12-21T13:36:42Z,147,open
+INC-00527,Videos fail to start on Web (NA),"Monitoring on playback-api flagged playback failure for about 71,018 users.",playback-api,Web,NA,playback_failure,SEV1,2026-12-21T15:01:54Z,71018,open
+INC-00528,Videos fail to start on Web (LATAM),Monitoring on playback-api flagged playback failure for about 228 users.,playback-api,Web,LATAM,playback_failure,SEV4,2026-12-21T21:14:50Z,228,acknowledged
+INC-00529,Videos fail to start on iOS (NA),Monitoring on playback-api flagged playback failure for about 61 users.,playback-api,iOS,NA,playback_failure,SEV4,2026-12-22T09:46:20Z,61,open
+INC-00530,Videos fail to start on Roku (NA),"Monitoring on playback-api flagged playback failure for about 3,822 users.",playback-api,Roku,NA,playback_failure,SEV3,2026-12-22T11:45:49Z,3822,acknowledged
