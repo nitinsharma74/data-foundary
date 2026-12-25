@@ -37,6 +37,9 @@ REQUEST_DELAY = 3  # Seconds between requests to avoid rate limiting
 
 MAX_COMMENTS_PER_POST = 2000  # Maximum comments to fetch per post
 
+# Reddit asks for one stable, descriptive User-Agent.
+HEADERS = {"User-Agent": "data-foundary-scraper/1.0 (research purpose)"}
+
 # ================= SAFE REQUEST =================
 
 def reddit_get(url: str, params: dict[str, Any] | None = None) -> requests.Response:
@@ -46,17 +49,10 @@ def reddit_get(url: str, params: dict[str, Any] | None = None) -> requests.Respo
     """
     for attempt in range(1, 6):
         try:
-            now = datetime.now(timezone.utc)
-            seconds_passed = now.hour * 3600 + now.minute * 60 + now.second
-
-            headers = {
-                "User-Agent": f"data-slow-scraper_{seconds_passed}s/1.0 (research purpose)"
-            }
-
             print(f"Requesting: {url}")
             response = requests.get(
                 url,
-                headers=headers,
+                headers=HEADERS,
                 params=params,
                 timeout=30
             )
@@ -519,55 +515,44 @@ def extract_categories(
     print(f"Classifying post: {title[:50] if title else 'No title'}...")
     
     # === ISSUE CATEGORY: Always use LLM, flair as high-priority hint ===
-    issue_type = "Unknown"
-    try:
-        # Build flair hint based on mapping
-        if flair and flair in FLAIR_TO_ISSUE_TYPE:
-            options = FLAIR_TO_ISSUE_TYPE[flair]
-            if len(options) == 1:
-                flair_hint = f"FLAIR HINT (HIGH PRIORITY): Post has '{flair}' flair. This strongly suggests: {options[0]}. Only choose differently if content CLEARLY contradicts this.\n\n"
-            else:
-                flair_hint = f"FLAIR HINT (HIGH PRIORITY): Post has '{flair}' flair. Choose from these likely categories: {', '.join(options)}. Only choose outside these if content CLEARLY contradicts.\n\n"
-        elif flair:
-            flair_hint = f"FLAIR INFO: Post has '{flair}' flair (unmapped, use content to classify).\n\n"
+    # Build flair hint based on mapping
+    if flair and flair in FLAIR_TO_ISSUE_TYPE:
+        options = FLAIR_TO_ISSUE_TYPE[flair]
+        if len(options) == 1:
+            flair_hint = f"FLAIR HINT (HIGH PRIORITY): Post has '{flair}' flair. This strongly suggests: {options[0]}. Only choose differently if content CLEARLY contradicts this.\n\n"
         else:
-            flair_hint = ""
-        
-        result = issue_chain.invoke({
-            "post_text": combined_text,
-            "comments_text": comments,
-            "flair_hint": flair_hint
-        })
-        issue_type = result.issue_category.value if result.issue_category else "Unknown"
-        
-        # Log with flair alignment info
-        if flair and flair in FLAIR_TO_ISSUE_TYPE:
-            expected = FLAIR_TO_ISSUE_TYPE[flair]
-            if issue_type in expected:
-                print(f"  [ISSUE] flair-aligned: '{flair}' → {issue_type}")
-            else:
-                print(f"  [ISSUE] flair-override: '{flair}' (expected {expected}) → {issue_type}")
-        elif flair:
-            print(f"  [ISSUE] unmapped-flair: '{flair}' → {issue_type}")
-        else:
-            print(f"  [ISSUE] no-flair → {issue_type}")
+            flair_hint = f"FLAIR HINT (HIGH PRIORITY): Post has '{flair}' flair. Choose from these likely categories: {', '.join(options)}. Only choose outside these if content CLEARLY contradicts.\n\n"
+    elif flair:
+        flair_hint = f"FLAIR INFO: Post has '{flair}' flair (unmapped, use content to classify).\n\n"
+    else:
+        flair_hint = ""
     
-    except Exception as e:
-        print(f"  [ISSUE] error: {e}")
-        issue_type = "Unknown"
+    result = issue_chain.invoke({
+        "post_text": combined_text,
+        "comments_text": comments,
+        "flair_hint": flair_hint
+    })
+    issue_type = result.issue_category.value if result.issue_category else "Unknown"
+    
+    # Log with flair alignment info
+    if flair and flair in FLAIR_TO_ISSUE_TYPE:
+        expected = FLAIR_TO_ISSUE_TYPE[flair]
+        if issue_type in expected:
+            print(f"  [ISSUE] flair-aligned: '{flair}' → {issue_type}")
+        else:
+            print(f"  [ISSUE] flair-override: '{flair}' (expected {expected}) → {issue_type}")
+    elif flair:
+        print(f"  [ISSUE] unmapped-flair: '{flair}' → {issue_type}")
+    else:
+        print(f"  [ISSUE] no-flair → {issue_type}")
     
     # === PLATFORM: Always use LLM ===
-    device = "Unknown"
-    try:
-        result = platform_chain.invoke({
-            "post_text": combined_text,
-            "comments_text": comments
-        })
-        device = result.platform.value if result.platform else "Unknown"
-        print(f"  [PLATFORM] llm → {device}")
-    except Exception as e:
-        print(f"  [PLATFORM] error: {e}")
-        device = "Unknown"
+    result = platform_chain.invoke({
+        "post_text": combined_text,
+        "comments_text": comments
+    })
+    device = result.platform.value if result.platform else "Unknown"
+    print(f"  [PLATFORM] llm → {device}")
     
     return {
         "device": device,
@@ -764,17 +749,13 @@ def main() -> None:
             comment_bodies = []
             flatten_comment_bodies(comments, comment_bodies, limit=MAX_COMMENTS_PER_POST)
             comments_text = "\n".join(comment_bodies)
-            try:
-                post["post_summary"] = summarize_post(
-                    llm,
-                    prompt,
-                    post.get("title", ""),
-                    post.get("selftext", ""),
-                    comments_text,
-                )
-            except Exception as exc:
-                print(f"Summary error: {exc}")
-                post["post_summary"] = ""
+            post["post_summary"] = summarize_post(
+                llm,
+                prompt,
+                post.get("title", ""),
+                post.get("selftext", ""),
+                comments_text,
+            )
 
             # Score title and selftext
             post_scores = []

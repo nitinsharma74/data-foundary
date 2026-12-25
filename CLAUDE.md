@@ -4,18 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-A monorepo of independent Databricks ETL projects, each its own **Databricks Asset Bundle** with its own `databricks.yml`, `pyproject.toml`, `src/`, `tests/`, and `resources/`. Always `cd` into a project directory before running uv, pytest, or databricks commands; there is no root-level Python project.
+A monorepo of independent Databricks projects, each its own **Databricks Asset Bundle** with its own `databricks.yml`, `pyproject.toml`, `src/`, `tests/`, and `resources/`. Always `cd` into a project directory before running uv, pytest, or databricks commands; there is no root-level Python project.
 
 - `hourly_weather_report/`: pulls recent NOAA observations (api.weather.gov, last 50 per station) for the stations in `src/constants/weather_constants.py` and writes them to a Delta table.
 - `reddit_sentiment_analysis/`: loads a pre-built Reddit CSV from `fixtures/`, cleans it with Spark, and upserts posts plus flattened comments into two Delta tables.
-- `scripts/`: offline helpers, not deployed. They produce the Reddit fixture CSV (see below).
+- `incident_management_app/`: a `load_incidents` job (`src/`) that fills `<catalog>.<schema>.incidents` from `fixtures/incidents.csv`.
+- `scripts/`: offline helpers, not deployed. They produce the Reddit and incident fixture CSVs (see below).
 
 ## Commands
 
 ```bash
 # hourly_weather_report (pytest.ini sets pythonpath=.; tests import `from src import ...`)
 cd hourly_weather_report
-uv sync --dev                     # or: pip install -r requirements.txt (what CI uses)
+uv sync --dev
 uv run pytest
 uv run pytest tests/test_weather_hourly_ingestor.py::test_fetch_hourly_weather_parses_rows
 
@@ -26,19 +27,27 @@ UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest
 UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest tests/test_get_reddit_data.py::test_flatten_comments_handles_deep_nesting
 uv run python src/get_reddit_data.py --table-name workspace.dev.reddit_data  # needs Spark+Delta
 
-# Deploy (either project)
+# incident_management_app (tests need no Spark or workspace)
+cd incident_management_app
+uv run pytest
+python3 ../scripts/generate_incidents.py   # regenerate fixtures/incidents.csv (fixed seed)
+
+# Deploy (any project)
 # Host is not in databricks.yml: set DATABRICKS_HOST or use a CLI profile
 databricks bundle validate
 databricks bundle deploy --target dev    # dev is default: resources prefixed, weather schedule paused
 databricks bundle deploy --target prod   # un-pauses the weather schedule; one account only (others get duplicate jobs)
 databricks bundle run reddit_sentiment_analysis_daily --target <target>  # Reddit has no schedule
+# incident loader, after a manual deploy (deploy.yml only validates it):
+databricks bundle run load_incidents --target <target>
 ```
 
 ## Architecture notes
 
-- **Job shape is the same in both bundles.** `resources/*_job.yml` defines a serverless `spark_python_task` (environment_version 3) that runs the `src/*.py` script with `--table-name ${var.catalog}.${var.schema}.<name>`, then a `dashboard_task` that refreshes the Lakeview dashboard defined in `resources/*.lvdash.json` (dashboard YAML pins a SQL `warehouse_id`). `schema` is `dev` or `prod` per target (no table prefixes). Dashboard YAML sets `dataset_catalog`/`dataset_schema` from the same variables, so keep the JSON queries free of catalog and schema. Renaming a table means updating the dashboard JSON too. Both jobs email the deploying user on failure. Weather retries its ETL task twice and refreshes the dashboard even after a failure; the Reddit job has no schedule.
+- **Job shape is the same in both ETL bundles.** `resources/*_job.yml` defines a serverless `spark_python_task` (environment_version 3) that runs the `src/*.py` script with `--table-name ${var.catalog}.${var.schema}.<name>`, then a `dashboard_task` that refreshes the Lakeview dashboard defined in `resources/*.lvdash.json` (dashboard YAML pins a SQL `warehouse_id`). `schema` is `dev` or `prod` per target (no table prefixes). Dashboard YAML sets `dataset_catalog`/`dataset_schema` from the same variables, so keep the JSON queries free of catalog and schema. Renaming a table means updating the dashboard JSON too. Both jobs email the deploying user on failure. Weather retries its ETL task twice and refreshes the dashboard even after a failure; the Reddit job has no schedule.
+- **Incident loader**: the job only inserts new `incident_id`s (`MERGE ... WHEN NOT MATCHED`). The region `NA` must not be read as missing (`keep_default_na=False`).
 - **Workspace host is left out of `databricks.yml` on purpose** (public repo). It comes from the `DATABRICKS_HOST` env var/secret or the CLI profile; don't add it.
-- **Schemas `workspace.dev` and `workspace.prod` must exist** before a deploy or run; the bundles don't create them. `scripts/migrate_to_target_schemas.sql` is a one-time, hand-run (step by step) move from the old `workspace.default.<target>_*` tables.
+- **Schemas `workspace.dev` and `workspace.prod` must exist** before a deploy or run; the bundles don't create them.
 - **Prod permissions**: the `users` group has `CAN_VIEW`.
 - **Scripts run as plain files on Databricks, not as installed packages.** That is why `weather_hourly_ingestor.py` tries `from src.constants...` first and falls back to `from constants...`. Keep both import paths working.
 - **Write semantics differ between projects.**
@@ -49,9 +58,9 @@ databricks bundle run reddit_sentiment_analysis_daily --target <target>  # Reddi
 
 ## Testing notes
 
-- `scripts/test_scripts.py` is run by hand, not in CI: `cd scripts && uv run --no-project --with requests --with pytest pytest test_scripts.py`.
+- `scripts/test_scripts.py` runs in CI (job `scripts-pytest`): `cd scripts && uv run --no-project --with requests --with pytest pytest test_scripts.py`.
 - Weather tests stub `pyspark` through `sys.modules` mocks, so they run without Spark.
-- Weather tests patch the module-level `SparkSession` through `_patch_spark`. Don't `monkeypatch.setattr` on children of the shared pyspark MagicMock: pytest 9.2+ (pinned in requirements.txt) undoes that with `delattr`, which breaks later tests.
+- Weather tests patch the module-level `SparkSession` through `_patch_spark`. Don't `monkeypatch.setattr` on children of the shared pyspark MagicMock: pytest 9.2+ (pinned in pyproject.toml) undoes that with `delattr`, which breaks later tests.
 - Reddit tests use the `test` dependency group (OSS `pyspark==3.5.*`, `delta-spark==3.3.*`), which `[tool.uv] conflicts` with `dev` (databricks-connect). Always run them in a separate venv (`UV_PROJECT_ENVIRONMENT=.venv-test`, gitignored): databricks-connect and pyspark both install into `pyspark/`, so switching groups in one `.venv` corrupts it.
 - `tests/conftest.py` provides a session-scoped `spark_session` (`local[1]`, UTC, Arrow enabled as on Serverless, temp warehouse) with Delta enabled only if `delta-spark` is importable (Delta tests `skipif` otherwise). Delta jars download from Maven on first run. It `addPyFile`s `src/get_reddit_data.py` because `mapInPandas` workers don't see pytest's pythonpath.
 - Reddit tests read the real fixture CSV. `_validate_table_name` uses `TABLE_NAME_PATTERN.fullmatch`; don't switch back to `match` with `$`, which accepts a trailing newline (covered by `test_validate_table_name_rejects_trailing_newline`).
@@ -88,5 +97,5 @@ How to run them:
 
 ## CI/CD (.github/workflows)
 
-- `tests.yml` (every PR, pushes to branches other than `main`, and `workflow_call`): job `pytest` runs `hourly_weather_report` tests (Python 3.11, pip + requirements.txt). Job `reddit-pytest` runs `reddit_sentiment_analysis` tests with Java 17 + setup-uv (Python 3.11): `uv run --locked --no-default-groups --group test pytest`. `--locked` means `uv.lock` must be up to date with pyproject.toml.
-- `deploy.yml`: on PRs to main, `databricks bundle validate --target` for both bundles. On push to main, the `deploy` job `needs` a `test` job that calls `tests.yml`, then validates and deploys both bundles to `secrets.BUNDLE_TARGET` and runs the Reddit job. A merge to main deploys. Deploys are queued (`concurrency`, no cancel) and `databricks/setup-cli` is pinned to a commit SHA.
+- `tests.yml` (every PR, pushes to branches other than `main`, and `workflow_call`): job `pytest` runs `hourly_weather_report` tests (Python 3.11, setup-uv: `uv run --locked pytest`). Job `reddit-pytest` runs `reddit_sentiment_analysis` tests with Java 17 + setup-uv (Python 3.11): `uv run --locked --no-default-groups --group test pytest`. `--locked` means `uv.lock` must be up to date with pyproject.toml. Job `incident-app-pytest` runs `incident_management_app` tests with setup-uv (Python 3.11): `uv run --locked pytest`. Job `scripts-pytest` runs `scripts/test_scripts.py`.
+- `deploy.yml`: on PRs to main, `databricks bundle validate --target` for all three bundles (`incident_management_app` is never deployed by it). On push to main, the `deploy` job `needs` a `test` job that calls `tests.yml`, then validates and deploys both ETL bundles to `secrets.BUNDLE_TARGET` and runs the Reddit job. A merge to main deploys. Deploys are queued (`concurrency`, no cancel) and `databricks/setup-cli` is pinned to a commit SHA.

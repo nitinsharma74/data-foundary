@@ -52,7 +52,6 @@ The job (`hourly-weather-report`, defined in `resources/weather_job.yml`) runs e
 - `resources/weather_dashboard.lvdash.json` dashboard definition
 - `tests/test_weather_hourly_ingestor.py` tests
 - `pytest.ini` sets `pythonpath = .`, so the tests import `from src import weather_hourly_ingestor`
-- `requirements.txt` the dependencies CI installs (`pandas`, `requests`, `pytest>=9.2,<10`)
 
 ## Run locally
 
@@ -61,12 +60,7 @@ uv sync --dev
 uv run pytest
 ```
 
-CI installs `requirements.txt` with pip instead of using uv:
-
-```bash
-python -m pip install -r requirements.txt
-python -m pytest
-```
+CI runs `uv run --locked pytest`.
 
 The tests do not need Spark. They register `MagicMock` stubs for `pyspark` in `sys.modules` (with `setdefault`, so the stubs apply whenever `pyspark` has not already been imported), and a `_patch_spark` helper patches the module-level `SparkSession` name. Patch that name rather than attributes of the shared mock: pytest 9.2+ undoes `monkeypatch.setattr` on a mock child with `delattr`, which removes the attribute permanently and breaks later tests.
 

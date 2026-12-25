@@ -1,0 +1,34 @@
+# Databricks Asset Bundle for the incident table loader.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: incident_management_app
+  uuid: 183ba98f-7d94-484c-a780-6144701e29ba
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: The catalog to use
+  schema:
+    description: The schema to use
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
+    variables:
+      catalog: workspace
+      schema: dev
+  prod:
+    mode: production
+    workspace:
+      # Deploy prod from one account only: another account gets its own copy of the job.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/GitHub Repository Bundles/${bundle.name}/${bundle.target}
+    variables:
+      catalog: workspace
+      schema: prod
+    permissions:
+      - group_name: users
+        level: CAN_VIEW

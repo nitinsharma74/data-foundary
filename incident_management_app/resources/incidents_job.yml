@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    load_incidents:
+      name: load-incidents
+
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      tasks:
+        - task_key: load_incidents
+          environment_key: "incidents_env"
+          spark_python_task:
+            python_file: ${workspace.file_path}/src/load_incidents.py
+            parameters:
+              - "--table-name"
+              - "${var.catalog}.${var.schema}.incidents"
+
+      environments:
+        - environment_key: "incidents_env"
+          spec:
+            environment_version: "3"
+            dependencies: []

@@ -39,7 +39,7 @@ If any of these are missing, choose a reasonable default and state it clearly in
 6. **`pyproject.toml`**
    - Copy the dev group (`pytest`, `databricks-connect>=15.4,<15.5`) and `requires-python = ">=3.10,<3.13"`.
    - **Do not** add a `[project.scripts] main` entry that points to a nonexistent module (the existing projects have that bug).
-   - Add a `requirements.txt` that mirrors the runtime deps plus `pytest` for CI.
+   - Commit `uv.lock`; CI runs `uv run --locked pytest`.
 7. **`.gitignore`**, copied from `hourly_weather_report/.gitignore`.
 
 ## Repo-level edits

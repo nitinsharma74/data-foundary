@@ -78,3 +78,12 @@ def test_reddit_get_gives_up(monkeypatch, status, attempts):
 def test_service_discussion_keeps_its_device():
     row = {"link_flair_text": "Service Discussion", "device": "Roku"}
     assert fix_csv.check_flair_device(row) is None
+
+
+@pytest.mark.parametrize("broken", ["issue", "platform"])
+def test_model_failure_is_not_hidden(broken):
+    chains = {"issue": MagicMock(), "platform": MagicMock()}
+    chains[broken].invoke.side_effect = ConnectionError("Ollama is down")
+
+    with pytest.raises(ConnectionError):
+        scraper.extract_categories(chains["issue"], chains["platform"], "title", "body")

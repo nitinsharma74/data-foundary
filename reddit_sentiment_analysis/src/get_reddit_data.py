@@ -439,10 +439,8 @@ def get_reddit_data(table_name: str) -> tuple[int, int]:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Load reddit data into Delta table.")
-    parser.add_argument("--table-name", default=None)
+    parser.add_argument("--table-name", required=True)
     args = parser.parse_args()
-    if not args.table_name:
-        raise ValueError("table_name is required. Pass --table-name.")
     post_count, comment_count = get_reddit_data(table_name=args.table_name)
     logger.info(
         f"Completed: {post_count} posts written to {args.table_name}, "
