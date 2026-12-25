@@ -15,9 +15,6 @@ resources:
             parameters:
               - "--table-name"
               - "${var.catalog}.${var.schema}.incidents"
-              # The table doesn't exist at first deploy, so the job grants access instead of an app resource.
-              - "--grant-to"
-              - "${resources.apps.incident_app.service_principal_client_id}"
 
       environments:
         - environment_key: "incidents_env"

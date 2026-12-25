@@ -11,9 +11,6 @@ from pyspark.sql import SparkSession
 logger = logging.getLogger(__name__)
 
 TABLE_NAME_PATTERN = re.compile(r"[a-zA-Z_][a-zA-Z0-9_.]*")
-# Service principal client IDs are UUIDs.
-PRINCIPAL_PATTERN = re.compile(r"[0-9a-fA-F-]{36}")
-
 COLUMNS = {
     "incident_id": "STRING",
     "title": "STRING",
@@ -54,19 +51,11 @@ def _read_fixture(path: Path) -> pd.DataFrame:
     return df[list(COLUMNS)]
 
 
-def load_incidents(table_name: str, grant_to: str | None = None) -> int:
-    """Insert fixture incidents that are not in the table yet and return how many.
-
-    Existing rows are never updated, so status changes made in the app survive reruns.
-    """
-    # Both values are interpolated into SQL.
+def load_incidents(table_name: str) -> int:
+    """Insert fixture incidents that are not in the table yet and return how many."""
+    # Interpolated into SQL.
     if not TABLE_NAME_PATTERN.fullmatch(table_name):
         raise ValueError(f"Invalid table name '{table_name}'")
-    if grant_to is not None:
-        if not PRINCIPAL_PATTERN.fullmatch(grant_to):
-            raise ValueError(f"Invalid service principal id '{grant_to}'")
-        if table_name.count(".") != 2:
-            raise ValueError("Granting needs a catalog.schema.table name")
 
     spark = SparkSession.builder.getOrCreate()
     schema = ", ".join(f"{name} {kind}" for name, kind in COLUMNS.items())
@@ -82,12 +71,6 @@ def load_incidents(table_name: str, grant_to: str | None = None) -> int:
         WHEN NOT MATCHED THEN INSERT *
         """
     ).first()["num_inserted_rows"]
-
-    if grant_to:
-        catalog, schema_name, _ = table_name.split(".")
-        spark.sql(f"GRANT USE CATALOG ON CATALOG {catalog} TO `{grant_to}`")
-        spark.sql(f"GRANT USE SCHEMA ON SCHEMA {catalog}.{schema_name} TO `{grant_to}`")
-        spark.sql(f"GRANT SELECT, MODIFY ON TABLE {table_name} TO `{grant_to}`")
     return inserted
 
 
@@ -95,7 +78,6 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description="Load incidents into a Delta table.")
     parser.add_argument("--table-name", required=True)
-    parser.add_argument("--grant-to", help="Service principal that gets read/write on the table")
     args = parser.parse_args()
-    count = load_incidents(args.table_name, args.grant_to)
+    count = load_incidents(args.table_name)
     logger.info(f"Inserted {count} new incidents into {args.table_name}")

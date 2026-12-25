@@ -1,6 +1,6 @@
 # Data Foundary
 
-A collection of small, end-to-end data projects built on **Databricks**. The ETL projects pull data from a public source, clean it, store it in **Delta Lake** tables, and refresh a **Lakeview dashboard**; the incident management app serves synthetic incidents from a Delta table. Every project is packaged as its own [Databricks Asset Bundle](https://docs.databricks.com/dev-tools/bundles/index.html). The two ETL bundles are deployed through GitHub Actions; the app is deployed by hand.
+A collection of small, end-to-end data projects built on **Databricks**. The ETL projects pull data from a public source, clean it, store it in **Delta Lake** tables, and refresh a **Lakeview dashboard**; the incident management project loads synthetic incidents into a Delta table. Every project is packaged as its own [Databricks Asset Bundle](https://docs.databricks.com/dev-tools/bundles/index.html). The two ETL bundles are deployed through GitHub Actions; the incident bundle is deployed by hand.
 
 ## Projects
 
@@ -8,7 +8,7 @@ A collection of small, end-to-end data projects built on **Databricks**. The ETL
 |---|---|---|---|
 | [`hourly_weather_report`](hourly_weather_report/README.md) | NOAA API (`api.weather.gov`): recent observations for KJFK, KSFO and KDFW | Hourly, on the hour (America/Mexico_City) | `workspace.<target>.hourly_weather_report` Delta table and the *Hourly Weather Report* dashboard |
 | [`reddit_sentiment_analysis`](reddit_sentiment_analysis/README.md) | r/Crunchyroll posts and comments, already scored for sentiment and classified, from a fixture CSV | No schedule: runs after each CI deploy, or by hand | `workspace.<target>.reddit_data` and `workspace.<target>.reddit_data_comments` Delta tables and the *Reddit Sentiment Analysis* dashboard |
-| [`incident_management_app`](incident_management_app/README.md) | Synthetic incidents from a fixture CSV | No schedule: deployed and run by hand | `workspace.<target>.incidents` Delta table and a Streamlit Databricks App |
+| [`incident_management_app`](incident_management_app/README.md) | Synthetic incidents from a fixture CSV | No schedule: deployed and run by hand | `workspace.<target>.incidents` Delta table |
 
 ### hourly_weather_report
 Fetches the last 50 NOAA observations (about 10-12 hours of readings) for each configured station, flattens them into one row per observation, and writes them to Delta, so a later run backfills any that an earlier run missed. Reruns are idempotent: a single `MERGE` on station and observation timestamp updates matching rows (including `ingested_at`) and inserts new ones, so no duplicates build up. A malformed observation or one without a timestamp is skipped on its own. A station fails on a request or JSON error, or if it has malformed observations and no usable ones: it is logged, the other rows are written, and then the run fails. To add a station, add it to `WEATHER_STATION_IDS` in `src/constants/weather_constants.py`.
@@ -29,7 +29,7 @@ cd scripts && uv run --no-project --with requests --with pytest pytest test_scri
 ```
 
 ### incident_management_app
-A Streamlit Databricks App to view incidents and change their status, reading and writing the Delta table through a SQL warehouse. The `load_incidents` job creates the table, inserts incidents that are not there yet (it never updates existing rows, so status changes survive reruns) and grants the app's service principal access. Anyone who can open the app can change any status; see the [project README](incident_management_app/README.md) for access, deploy and run steps.
+The `load_incidents` job creates the `incidents` table and inserts incidents that are not there yet (it never updates existing rows). See the [project README](incident_management_app/README.md) for deploy and run steps.
 
 The fixture `incident_management_app/fixtures/incidents.csv` is made-up data with a fixed seed. Regenerate it from the repository root (standard library only):
 
@@ -58,7 +58,7 @@ flowchart LR
     end
 
     subgraph incidents["incident_management_app bundle"]
-        ifix --> ijob["load_incidents.py"] --> itable[("incidents")] <--> app["Streamlit app"]
+        ifix --> ijob["load_incidents.py"] --> itable[("incidents")]
     end
 ```
 
@@ -84,11 +84,11 @@ Tables used to be named `workspace.default.<target>_<name>`. [`scripts/migrate_t
 
 ## Tech stack
 
-Python · pandas · PySpark · Delta Lake · Databricks Asset Bundles · Lakeview dashboards · Databricks Apps · Streamlit · pytest · uv · GitHub Actions
+Python · pandas · PySpark · Delta Lake · Databricks Asset Bundles · Lakeview dashboards · pytest · uv · GitHub Actions
 
 ## Getting started
 
-Prerequisites: Python 3.10–3.12 (3.11 or 3.12 for the incident app), [uv](https://docs.astral.sh/uv/), and the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/index.html) configured with `databricks configure`.
+Prerequisites: Python 3.10–3.12, [uv](https://docs.astral.sh/uv/), and the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/index.html) configured with `databricks configure`.
 
 The workspace host is deliberately left out of `databricks.yml` because this repository is public. The CLI takes it from the `DATABRICKS_HOST` environment variable (a repository secret in CI) or from your CLI profile.
 
@@ -104,7 +104,7 @@ uv run pytest
 cd reddit_sentiment_analysis
 UV_PROJECT_ENVIRONMENT=.venv-test uv run --no-default-groups --group test pytest
 
-# Incident app (no Spark or workspace needed)
+# Incident loader (no Spark or workspace needed)
 cd incident_management_app
 uv run pytest
 ```
@@ -119,7 +119,7 @@ databricks bundle deploy --target dev    # default: resource names prefixed, wea
 databricks bundle deploy --target prod   # weather schedule unpaused; one account only
 ```
 
-The incident app needs further `bundle run` steps after a deploy; see [its README](incident_management_app/README.md#deploy-and-run).
+The incident bundle is loaded with `bundle run load_incidents` after a deploy; see [its README](incident_management_app/README.md#deploy-and-run).
 
 ## CI/CD
 
@@ -153,7 +153,7 @@ flowchart LR
 data-foundary/
 ├── hourly_weather_report/      # NOAA weather ETL bundle
 ├── reddit_sentiment_analysis/  # Reddit sentiment ETL bundle (input CSV in fixtures/)
-├── incident_management_app/    # Incident Databricks App and loader job bundle
+├── incident_management_app/    # Incident loader job bundle
 ├── scripts/                    # Offline tools: fixture CSV builders/generator and a one-time table migration SQL
 ├── .github/workflows/          # Test and deploy pipelines
 ├── .claude/agents/             # Claude Code subagents (reviewers, test writer, scaffolder, docs)
