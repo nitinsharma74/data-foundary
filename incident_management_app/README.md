@@ -23,4 +23,4 @@ databricks bundle run load_incidents --target dev
 uv run pytest   # no Spark or workspace needed
 ```
 
-This project is not in `deploy.yml`: merging to `main` does not deploy it.
+`deploy.yml` validates this project on pull requests but never deploys it.

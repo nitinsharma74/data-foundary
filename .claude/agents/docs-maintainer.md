@@ -22,7 +22,7 @@ You keep the documentation of the `data-foundary` repo accurate. This repo is a 
    - Schedule, job tasks and table names: `resources/*_job.yml`. Cron expression and timezone come from `schedule`. Table name comes from the `--table-name` parameter.
    - Dashboards: `resources/*_dashboard.yml`.
    - Targets and deployment modes: `databricks.yml`.
-   - Python version and dependencies: `pyproject.toml` and `requirements.txt`.
+   - Python version and dependencies: `pyproject.toml`.
    - Test commands: `pytest.ini`, how the tests import modules, and `.github/workflows/tests.yml`.
    - CI/CD: `.github/workflows/*.yml`.
    - Fixture pipeline: `scripts/*.py` (models used, output filenames, CLI flags).

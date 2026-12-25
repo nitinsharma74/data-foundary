@@ -11,9 +11,9 @@ You write focused pytest tests for the `data-foundary` monorepo. Each bundle is 
 
 ### `hourly_weather_report/`
 - `pytest.ini` sets `pythonpath=.`. Tests import with `from src import weather_hourly_ingestor`.
-- `pyspark` is **not** installed in CI (`requirements.txt`). Tests stub it through `sys.modules.setdefault(...)` with `MagicMock` before the import. See the top of `tests/test_weather_hourly_ingestor.py` and reuse that block (or move it to `tests/conftest.py` if several files need it).
+- Tests stub `pyspark` through `sys.modules.setdefault(...)` with `MagicMock` before the import. See the top of `tests/test_weather_hourly_ingestor.py` and reuse that block (or move it to `tests/conftest.py` if several files need it).
 - HTTP is mocked with `monkeypatch` on `requests.get`. Never call api.weather.gov.
-- Run with `cd hourly_weather_report && uv run pytest`. This must also pass the way CI runs it: `pip install -r requirements.txt && python -m pytest` on Python 3.11.
+- Run with `cd hourly_weather_report && uv run pytest`. CI runs `uv run --locked pytest` on Python 3.11.
 
 ### `reddit_sentiment_analysis/`
 - Tests import the module directly: `from get_reddit_data import ...`. They need `PYTHONPATH=src`.

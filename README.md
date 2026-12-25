@@ -22,7 +22,7 @@ The input CSV is produced offline by the helper scripts in [`scripts/`](scripts/
 
 Copy the finished CSV into `reddit_sentiment_analysis/fixtures/`, which must hold exactly one file matching `reddit_crunchyroll_<N>days.csv` (replace the old file rather than adding a second). Its columns are matched to `SCHEMA` in `src/get_reddit_data.py` by name: order doesn't matter, extra columns are ignored, and a missing one is an error.
 
-The scripts have an offline test, run by hand (not in CI):
+The scripts have an offline test, which CI also runs:
 
 ```bash
 cd scripts && uv run --no-project --with requests --with pytest pytest test_scripts.py
@@ -80,8 +80,6 @@ The Reddit job has no schedule. CI runs it after each deploy; after a manual dep
 
 ## Migrating from `workspace.default`
 
-Tables used to be named `workspace.default.<target>_<name>`. [`scripts/migrate_to_target_schemas.sql`](scripts/migrate_to_target_schemas.sql) is a one-time migration that you run by hand in the Databricks SQL editor, one step at a time (not "Run all"). Step 1 creates the schemas and copies the existing tables, and must run before the first deploy. Step 2 runs after the prod deploy and copies weather rows written in between. The old tables are not dropped. See the comments in the script, including the note about table grants.
-
 ## Tech stack
 
 Python · pandas · PySpark · Delta Lake · Databricks Asset Bundles · Lakeview dashboards · pytest · uv · GitHub Actions
@@ -136,16 +134,17 @@ flowchart LR
     prmain["pull request to main"] --> validate
     pushmain["push to main"] --> test
     subgraph deployyml["deploy.yml"]
-        validate["validate job<br/>bundle validate, both ETL bundles"]
+        validate["validate job<br/>bundle validate, all three bundles"]
         test["test job<br/>calls tests.yml"] -->|"needs"| deploy["deploy job<br/>validate + deploy both ETL bundles<br/>to secrets.BUNDLE_TARGET,<br/>then run the Reddit job"]
     end
 ```
 
-- **Tests** (`.github/workflows/tests.yml`) run on every pull request and on pushes to branches other than `main` (pushes to `main` run them through `deploy.yml`, using `workflow_call`). There are three jobs:
-  - `pytest`: `hourly_weather_report` on Python 3.11, installing `requirements.txt` with pip.
+- **Tests** (`.github/workflows/tests.yml`) run on every pull request and on pushes to branches other than `main` (pushes to `main` run them through `deploy.yml`, using `workflow_call`). There are four jobs:
+  - `pytest`: `hourly_weather_report` with uv and Python 3.11, running `uv run --locked pytest`.
   - `reddit-pytest`: `reddit_sentiment_analysis` with Java 17 (Temurin), uv and Python 3.11, running `uv run --locked --no-default-groups --group test pytest`.
   - `incident-app-pytest`: `incident_management_app` with uv and Python 3.11, running `uv run --locked pytest`.
-- **Deploy** (`.github/workflows/deploy.yml`): pull requests to `main` validate both ETL bundles. A push to `main` runs all three test jobs and, only if they pass, validates and deploys both ETL bundles, then runs the Reddit job. Deploys are queued, not cancelled. Validation and deployment use the same `--target`, set by the `BUNDLE_TARGET` secret. The workflow needs the `DATABRICKS_HOST`, `DATABRICKS_TOKEN` and `BUNDLE_TARGET` secrets. `incident_management_app` is intentionally not in `deploy.yml`.
+  - `scripts-pytest`: `scripts/test_scripts.py` with uv and Python 3.11.
+- **Deploy** (`.github/workflows/deploy.yml`): pull requests to `main` validate all three bundles. A push to `main` runs all four test jobs and, only if they pass, validates and deploys both ETL bundles, then runs the Reddit job. Deploys are queued, not cancelled. Validation and deployment use the same `--target`, set by the `BUNDLE_TARGET` secret. The workflow needs the `DATABRICKS_HOST`, `DATABRICKS_TOKEN` and `BUNDLE_TARGET` secrets. `incident_management_app` is validated but intentionally never deployed by it.
 
 ## Repository structure
 

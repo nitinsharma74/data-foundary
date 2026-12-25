@@ -9,16 +9,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "pytest",
+    "pytest>=9.2,<10",
     "databricks-connect>=15.4,<15.5",
 ]
-
-[build-system]
-requires = ["hatchling>=1.21"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src"]
-
-[tool.hatch.build.targets.sdist]
-include = ["src", "pyproject.toml", "README.md"]
