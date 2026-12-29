@@ -9,7 +9,6 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
 app = FastAPI(title="Incidents")
-cfg = Config()  # service principal credentials injected by Databricks Apps
 COLUMNS = ["incident_id", "title", "service", "region", "severity", "status", "detected_at", "affected_users"]
 CACHE_SECONDS = 45
 
@@ -17,6 +16,8 @@ CACHE_SECONDS = 45
 def _query_incidents() -> list[dict]:
     # INCIDENTS_TABLE is set per target in resources/incidents_app.yml, never from user input.
     query = f"SELECT {', '.join(COLUMNS)} FROM {os.environ['INCIDENTS_TABLE']} ORDER BY detected_at DESC LIMIT 200"
+    # Built here, not at import, so importing the app needs no credentials (CI has none).
+    cfg = Config()  # service principal credentials injected by Databricks Apps
     with sql.connect(
         server_hostname=cfg.host,
         http_path=f"/sql/1.0/warehouses/{os.environ['DATABRICKS_WAREHOUSE_ID']}",
