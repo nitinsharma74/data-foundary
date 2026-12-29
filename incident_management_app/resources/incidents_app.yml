@@ -1,0 +1,17 @@
+resources:
+  apps:
+    incidents_view:
+      name: ${var.app_name}
+      description: Read-only view of the incidents table
+      source_code_path: ../app
+      resources:
+        # Names must match valueFrom in app/app.yaml
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: incidents-table
+          uc_securable:
+            securable_full_name: ${var.catalog}.${var.schema}.incidents
+            securable_type: TABLE
+            permission: SELECT

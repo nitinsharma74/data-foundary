@@ -8,8 +8,12 @@ dependencies = []
 dev = [
     "pytest",
     "databricks-connect>=15.4,<15.5",
+    "databricks-sdk",
+    "databricks-sql-connector",
+    "fastapi",
+    "uvicorn",
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "app"]
 testpaths = ["tests"]
