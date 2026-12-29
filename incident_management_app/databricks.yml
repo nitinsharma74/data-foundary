@@ -12,6 +12,11 @@ variables:
     description: The catalog to use
   schema:
     description: The schema to use
+  app_name:
+    description: Databricks App name (30 chars max, lowercase, digits, hyphens)
+  warehouse_id:
+    description: SQL warehouse the app queries
+    default: "7c12c19f5f977de5"
 targets:
   dev:
     mode: development
@@ -21,6 +26,7 @@ targets:
     variables:
       catalog: workspace
       schema: dev
+      app_name: incidents-${workspace.current_user.domain_friendly_name}
   prod:
     mode: production
     workspace:
@@ -29,6 +35,7 @@ targets:
     variables:
       catalog: workspace
       schema: prod
+      app_name: incidents
     permissions:
       - group_name: users
         level: CAN_VIEW
